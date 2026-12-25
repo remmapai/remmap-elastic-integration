@@ -1,0 +1,14 @@
+title: RemMap & SkillSpector SARIF Findings
+type: logs
+streams:
+  - input: logfile
+    title: Unified SARIF 2.1.0 Security Findings
+    description: Ingests normalized SARIF 2.1.0 findings from RemMap scanners and NVIDIA SkillSpector into ECS.
+    vars:
+      - name: paths
+        type: text
+        title: NDJSON Log Paths
+        multi: true
+        default:
+          - /var/log/remmap/sarif-findings.ndjson
+        required: true

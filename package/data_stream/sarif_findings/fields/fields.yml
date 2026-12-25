@@ -1,0 +1,54 @@
+- name: event.kind
+  type: keyword
+  description: ECS event kind (alert).
+- name: event.category
+  type: keyword
+  description: ECS event category (vulnerability).
+- name: event.type
+  type: keyword
+  description: ECS event type (info).
+- name: event.module
+  type: keyword
+  description: Module name (remmap_ai_security).
+- name: event.dataset
+  type: keyword
+  description: Dataset name (remmap_ai_security.sarif_findings).
+- name: event.severity
+  type: long
+  description: Numeric severity (80=error, 50=warning, 20=note).
+- name: rule.id
+  type: keyword
+  description: SARIF ruleId (e.g. SKL004, CI001, or NVIDIA SkillSpector rule ID).
+- name: rule.name
+  type: keyword
+  description: Human-readable rule name.
+- name: rule.category
+  type: keyword
+  description: Rule category (prompt-injection, supply-chain, exfiltration, ci-security).
+- name: rule.ruleset
+  type: keyword
+  description: Scanner tool name (remmap-skill-scan, remmap-ci-audit, SkillSpector, etc.).
+- name: vulnerability.scanner.vendor
+  type: keyword
+  description: Scanner vendor (RemMap or NVIDIA).
+- name: vulnerability.severity
+  type: keyword
+  description: Normalized severity (high, medium, low).
+- name: vulnerability.description
+  type: text
+  description: SARIF finding message text.
+- name: file.path
+  type: keyword
+  description: Scanned artifact path from SARIF physicalLocation.
+- name: remmap.sarif.line
+  type: long
+  description: Starting line number of the finding.
+- name: remmap.sarif.tool_version
+  type: keyword
+  description: Scanner version string.
+- name: remmap.sarif.risk_score
+  type: long
+  description: Optional 0-100 risk/safety score from SARIF run properties.
+- name: remmap.sarif.verdict
+  type: keyword
+  description: Optional verdict (safe, caution, do not install).

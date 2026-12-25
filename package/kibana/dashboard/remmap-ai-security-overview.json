@@ -1,0 +1,19 @@
+{
+  "attributes": {
+    "title": "[RemMap AI Security] Overview — Threat Feed & SARIF Findings",
+    "description": "Unified AI security visibility across RemMap scanners, NVIDIA SkillSpector SARIF 2.1.0 reports, and RemMap /threats.json advisories.",
+    "panelsJSON": "[{\"version\":\"8.12.0\",\"type\":\"lens\",\"gridData\":{\"x\":0,\"y\":0,\"w\":24,\"h\":12,\"i\":\"panel-findings-by-scanner\"},\"panelIndex\":\"panel-findings-by-scanner\",\"embeddableConfig\":{\"title\":\"SARIF Findings by Scanner (RemMap vs NVIDIA SkillSpector)\"}},{\"version\":\"8.12.0\",\"type\":\"lens\",\"gridData\":{\"x\":24,\"y\":0,\"w\":24,\"h\":12,\"i\":\"panel-findings-by-severity\"},\"panelIndex\":\"panel-findings-by-severity\",\"embeddableConfig\":{\"title\":\"Findings by ECS Vulnerability Severity\"}},{\"version\":\"8.12.0\",\"type\":\"search\",\"gridData\":{\"x\":0,\"y\":12,\"w\":48,\"h\":14,\"i\":\"panel-recent-threats\"},\"panelIndex\":\"panel-recent-threats\",\"embeddableConfig\":{\"title\":\"Recent RemMap Threat Advisories & High-Severity SARIF Alerts\"}}]",
+    "optionsJSON": "{\"useMargins\":true,\"syncColors\":true,\"hidePanelTitles\":false}",
+    "version": 1,
+    "timeRestore": false,
+    "kibanaSavedObjectMeta": {
+      "searchSourceJSON": "{\"query\":{\"query\":\"\",\"language\":\"kuery\"},\"filter\":[]}"
+    }
+  },
+  "id": "remmap-ai-security-overview",
+  "type": "dashboard",
+  "references": [],
+  "managed": true,
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "8.9.0"
+}

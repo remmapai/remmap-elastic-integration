@@ -1,0 +1,38 @@
+description: Unified ECS pipeline for RemMap and NVIDIA SkillSpector SARIF 2.1.0 findings.
+processors:
+  - set:
+      field: event.kind
+      value: alert
+  - set:
+      field: event.category
+      value:
+        - vulnerability
+  - set:
+      field: event.type
+      value:
+        - info
+  - set:
+      field: event.module
+      value: remmap_ai_security
+  - set:
+      field: event.dataset
+      value: remmap_ai_security.sarif_findings
+  - lowercase:
+      field: vulnerability.severity
+      ignore_missing: true
+  - set:
+      field: event.severity
+      value: 80
+      if: "ctx?.vulnerability?.severity == 'high' || ctx?.vulnerability?.severity == 'critical' || ctx?.vulnerability?.severity == 'error'"
+  - set:
+      field: event.severity
+      value: 50
+      if: "ctx?.vulnerability?.severity == 'medium' || ctx?.vulnerability?.severity == 'warning'"
+  - set:
+      field: event.severity
+      value: 20
+      if: "ctx?.vulnerability?.severity == 'low' || ctx?.vulnerability?.severity == 'note' || ctx?.vulnerability?.severity == 'info'"
+on_failure:
+  - set:
+      field: error.message
+      value: "{{ _ingest.on_failure_message }}"

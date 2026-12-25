@@ -1,0 +1,17 @@
+title: RemMap Threat Feed
+type: logs
+streams:
+  - input: httpjson
+    title: RemMap Threat Intelligence Feed
+    description: Polls https://remmap.com/threats.json for AI, MCP, and agent supply-chain threat indicators.
+    vars:
+      - name: url
+        type: text
+        title: Feed URL
+        default: https://remmap.com/threats.json
+        required: true
+      - name: interval
+        type: text
+        title: Polling Interval
+        default: 1h
+        required: true

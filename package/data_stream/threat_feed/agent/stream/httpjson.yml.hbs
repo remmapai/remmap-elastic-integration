@@ -1,0 +1,11 @@
+request.url: {{url}}
+request.method: GET
+request.interval: {{interval}}
+request.ssl.verification_mode: full
+response.split:
+  target: body.threats
+  type: array
+  keep_parent: false
+tags:
+  - remmap-threat-feed
+  - forwarded

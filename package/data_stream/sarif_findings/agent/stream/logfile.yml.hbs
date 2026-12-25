@@ -1,0 +1,11 @@
+paths:
+{{#each paths as |path|}}
+  - {{path}}
+{{/each}}
+parsers:
+  - ndjson:
+      keys_under_root: true
+      add_error_key: true
+tags:
+  - remmap-sarif
+  - ai-security

@@ -1,0 +1,58 @@
+description: Pipeline for normalizing RemMap /threats.json advisories into ECS threat and vulnerability fields.
+processors:
+  - set:
+      field: event.kind
+      value: enrichment
+  - set:
+      field: event.category
+      value:
+        - threat
+  - set:
+      field: event.type
+      value:
+        - indicator
+  - set:
+      field: event.dataset
+      value: remmap_ai_security.threat_feed
+  - set:
+      field: threat.feed.name
+      value: RemMap AI Threat Feed
+  - json:
+      field: message
+      target_field: json
+      ignore_failure: true
+  - rename:
+      field: json.id
+      target_field: threat.indicator.name
+      ignore_missing: true
+  - rename:
+      field: json.cve
+      target_field: vulnerability.id
+      ignore_missing: true
+  - rename:
+      field: json.severity
+      target_field: vulnerability.severity
+      ignore_missing: true
+  - rename:
+      field: json.summary
+      target_field: threat.indicator.description
+      ignore_missing: true
+  - rename:
+      field: json.url
+      target_field: threat.indicator.reference
+      ignore_missing: true
+  - rename:
+      field: json.ecosystem
+      target_field: remmap.threat.ecosystem
+      ignore_missing: true
+  - set:
+      field: threat.indicator.type
+      value: advisory
+      override: false
+  - remove:
+      field: json
+      ignore_missing: true
+on_failure:
+  - set:
+      field: error.message
+      value: "{{ _ingest.on_failure_message }}"

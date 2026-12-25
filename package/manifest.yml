@@ -1,0 +1,56 @@
+format_version: 3.0.3
+name: remmap_ai_security
+title: RemMap AI Security
+version: 0.1.0
+description: >-
+  Ingest RemMap AI/MCP threat intelligence (/threats.json) and unified SARIF 2.1.0
+  security findings from RemMap scanners and NVIDIA SkillSpector into Elastic ECS.
+type: integration
+categories:
+  - security
+  - threat_intelligence
+  - ai_security
+conditions:
+  elastic: ^8.12.0 || ^9.0.0
+owner:
+  github: remmapai/remmap-elastic-integration
+  type: community
+  email: contact@remmap.com
+license: MIT
+policy_templates:
+  - name: remmap_ai_security
+    title: RemMap AI Security Logs & Threat Intel
+    description: Collect RemMap threat intelligence and RemMap / NVIDIA SkillSpector SARIF 2.1.0 findings.
+    data_streams:
+      - threat_feed
+      - sarif_findings
+    inputs:
+      - type: httpjson
+        title: RemMap Threat Feed
+        description: Poll RemMap HTTPS JSON threat feed (https://remmap.com/threats.json).
+        data_streams:
+          - threat_feed
+        vars:
+          - name: url
+            type: text
+            title: Threat Feed URL
+            default: https://remmap.com/threats.json
+            required: true
+          - name: interval
+            type: text
+            title: Polling Interval
+            default: 1h
+            required: true
+      - type: logfile
+        title: SARIF 2.1.0 Findings NDJSON
+        description: Tail ECS-normalized NDJSON emitted from RemMap scanners or NVIDIA SkillSpector SARIF 2.1.0 reports.
+        data_streams:
+          - sarif_findings
+        vars:
+          - name: paths
+            type: text
+            title: NDJSON Log Paths
+            multi: true
+            default:
+              - /var/log/remmap/sarif-findings.ndjson
+            required: true

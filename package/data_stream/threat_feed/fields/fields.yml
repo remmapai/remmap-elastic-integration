@@ -1,0 +1,36 @@
+- name: event.kind
+  type: keyword
+  description: ECS event kind (enrichment).
+- name: event.category
+  type: keyword
+  description: ECS event category (threat).
+- name: event.type
+  type: keyword
+  description: ECS event type (indicator).
+- name: event.dataset
+  type: keyword
+  description: Dataset name (remmap_ai_security.threat_feed).
+- name: threat.feed.name
+  type: keyword
+  description: Threat intelligence feed name (RemMap AI Threat Feed).
+- name: threat.indicator.type
+  type: keyword
+  description: Indicator type (package, cve, pattern, url).
+- name: threat.indicator.name
+  type: keyword
+  description: Indicator identifier or advisory ID.
+- name: threat.indicator.description
+  type: text
+  description: Human-readable threat description.
+- name: threat.indicator.reference
+  type: keyword
+  description: Reference URL for the advisory.
+- name: vulnerability.id
+  type: keyword
+  description: CVE or advisory identifier when present.
+- name: vulnerability.severity
+  type: keyword
+  description: Severity level (critical, high, medium, low).
+- name: remmap.threat.ecosystem
+  type: keyword
+  description: Affected ecosystem (mcp, skills, pypi, npm, ci).
