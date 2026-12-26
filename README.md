@@ -7,7 +7,7 @@ Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.2.0)** 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
 - **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (`remmap-skill-scan`, `remmap-ci-audit`, `remmap-mcp-scan`, `remmap-a2a-audit`, `remmap-k8s-iac-audit`) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
-- **Kibana Detection Rules (new in v0.2.0):** 12 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
+- **Kibana Detection Rules (new in v0.2.0):** 15 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
 - **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
 
 ## Quick Start

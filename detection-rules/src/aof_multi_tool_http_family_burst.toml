@@ -1,0 +1,45 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["aws", "kubernetes"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike."
+false_positives = ["Authorized penetration testing hosts not yet added to RemMap::allowed_aof_scanners."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap AOF: Multi-Tool HTTP Burst or Agentic Offensive Framework Artifact"
+note = "Inspect the source IP, HTTP User-Agent sequence, target URIs, and request cadence. Block unauthorized external scanners and verify whether any probed endpoints returned 2xx responses."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 73
+rule_id = "99bc3886-53b8-519a-b05e-11446a400eab"
+severity = "high"
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+type = "query"
+query = "note: \"RemMap::AOF_Tool_Family_Burst\" or zeek.notice.note: \"RemMap::AOF_Tool_Family_Burst\" or note: \"RemMap::AOF_Framework_Artifact\" or zeek.notice.note: \"RemMap::AOF_Framework_Artifact\" or user_agent.original: (*ARTEX_UA* or *HexStrike* or *CyberStrikeAI* or *PentAGI* or *Strix-Agent*)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1595"
+name = "Active Scanning"
+reference = "https://attack.mitre.org/techniques/T1595/"
+[rule.threat.tactic]
+id = "TA0043"
+name = "Reconnaissance"
+reference = "https://attack.mitre.org/tactics/TA0043/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

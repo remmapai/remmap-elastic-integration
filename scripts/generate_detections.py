@@ -23,6 +23,7 @@ TACTICS = {
     "TA0003": "Persistence",
     "TA0004": "Privilege Escalation",
     "TA0005": "Defense Evasion",
+    "TA0043": "Reconnaissance",
 }
 TECHNIQUES = {
     "T1071.001": ("Application Layer Protocol", "Web Protocols", "T1071"),
@@ -40,6 +41,9 @@ TECHNIQUES = {
     "T1078.004": ("Valid Accounts", "Cloud Accounts", "T1078"),
     "T1098.001": ("Account Manipulation", "Additional Cloud Credentials", "T1098"),
     "T1552": ("Unsecured Credentials", None, None),
+    "T1595": ("Active Scanning", None, None),
+    "T1190": ("Exploit Public-Facing Application", None, None),
+    "T1195.002": ("Supply Chain Compromise", "Compromise Software Supply Chain", "T1195"),
 }
 
 ZEEK_INDEX = ["logs-*", "zeek-*", "filebeat-*"]
@@ -177,6 +181,39 @@ RULES = [
         false_positives=["Infrastructure-as-code pipelines or break-glass administrators that legitimately attach AdministratorAccess.", "Platform controllers that create cluster-admin bindings during cluster bootstrap."],
         investigation="Review the IAM principal or Kubernetes user that made the change, the target identity, source IP, and user agent, and compare against change tickets. Remove unauthorized grants and rotate credentials of the actor if compromise is suspected.",
     ),
+    dict(
+        slug="aof_multi_tool_http_family_burst",
+        name="RemMap AOF: Multi-Tool HTTP Burst or Agentic Offensive Framework Artifact",
+        description="Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike.",
+        query=notice_query("RemMap::AOF_Tool_Family_Burst", "RemMap::AOF_Framework_Artifact") + ' or user_agent.original: (*ARTEX_UA* or *HexStrike* or *CyberStrikeAI* or *PentAGI* or *Strix-Agent*)',
+        index=["logs-*", "zeek-*", "filebeat-*"],
+        severity="high", risk_score=73,
+        threat=[("TA0043", ["T1595"]), ("TA0001", ["T1190"])],
+        false_positives=["Authorized penetration testing hosts not yet added to RemMap::allowed_aof_scanners."],
+        investigation="Inspect the source IP, HTTP User-Agent sequence, target URIs, and request cadence. Block unauthorized external scanners and verify whether any probed endpoints returned 2xx responses.",
+    ),
+    dict(
+        slug="aof_ai_platform_exploitation_probe",
+        name="RemMap AOF: Exploitation Probe Against Internet-Facing AI Platform",
+        description="Detects Agentic Offensive Framework HTTP exploitation probes targeting Ray (/api/jobs), Langflow (/api/v1/validate/code), LiteLLM admin APIs, Dify console setup, and Flowise RCE endpoints.",
+        query=notice_query("RemMap::AOF_AI_Platform_Exploit_Probe") + ' or (http.request.method: ("POST" or "PUT") and url.path: ("/api/jobs"* or "/api/v1/validate/code"* or "/key/generate"* or "/model/new"* or "/console/api/setup"* or "/api/v1/node-load-method"*))',
+        index=["logs-*", "zeek-*", "filebeat-*"],
+        severity="high", risk_score=73,
+        threat=[("TA0001", ["T1190"]), ("TA0006", ["T1552"])],
+        false_positives=["Authorized administrators submitting jobs or managing internal Ray, Langflow, LiteLLM, Dify, or Flowise deployments."],
+        investigation="Confirm whether the target AI platform is intentionally exposed, inspect POST bodies and response codes, and rotate any LLM API keys or cloud credentials stored on the host.",
+    ),
+    dict(
+        slug="aof_artex_ci_secret_exfil_and_runner",
+        name="RemMap AOF: ARTEX CI Secret Exfiltration, Disposable Runner, or GPU Recon",
+        description="Detects ARTEX Agentic Offensive Framework GitHub Actions supply-chain indicators including bulk secret dumps via toJSON(secrets), /app/data/tasks/ raw output paths, disposable grw<digits> self-hosted runners, and post-exploit GPU/ECS credential reconnaissance (NO_NVSMI, AWS_CONTAINER_CREDENTIALS_RELATIVE_URI).",
+        query='process.command_line: (*"toJSON(secrets)"* or *"/app/data/tasks/"* or *"NO_NVSMI"* or *"AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"*) or github.audit.runner_name: grw*',
+        index=["logs-*", "filebeat-*", "logs-github.audit-*"],
+        severity="critical", risk_score=99,
+        threat=[("TA0006", ["T1552.001", "T1552.005"]), ("TA0001", ["T1195.002"])],
+        false_positives=["Security auditing workflows explicitly testing secret-redaction controls or organizations using grw* as an internal runner prefix."],
+        investigation="Immediately revoke exposed GitHub, cloud, and LLM API secrets, remove unauthorized self-hosted runners and workflow commits, and inspect recent workflow run artifacts.",
+    ),
 ]
 
 
@@ -304,6 +341,9 @@ PANELS = [
     ("remmap-cloud-iam-k8s-ospf", "Cloud IAM Wildcard Grants, Kubernetes cluster-admin Bindings, and OSPF Adjacency Changes",
      '(event.dataset:"aws.cloudtrail" and event.provider:"iam.amazonaws.com" and event.action:("AttachUserPolicy" or "AttachRolePolicy" or "AttachGroupPolicy" or "PutUserPolicy" or "PutRolePolicy" or "CreatePolicy" or "CreatePolicyVersion")) or (kubernetes.audit.objectRef.resource:("clusterrolebindings" or "rolebindings" or "clusterroles")) or (message: *OSPF* and message: (*ADJCHG* or *neighbor* or *authentication*))',
      ["event.dataset", "event.action", "user.name", "source.ip", "message"]),
+    ("remmap-aof-defense-notices", "Agentic Offensive Framework (AOF) Burst, AI-Platform Probes, and Artifacts",
+     notice_query("RemMap::AOF_Tool_Family_Burst", "RemMap::AOF_AI_Platform_Exploit_Probe", "RemMap::AOF_Framework_Artifact"),
+     ["note", "msg", "id.orig_h", "id.resp_h"]),
 ]
 
 
