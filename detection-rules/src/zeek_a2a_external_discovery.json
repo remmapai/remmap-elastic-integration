@@ -1,0 +1,82 @@
+{
+  "rule_id": "9234d542-4ee2-5e09-85ba-6308bb41c80b",
+  "name": "RemMap Zeek: External A2A Agent Card Discovery",
+  "description": "Detects an internal host fetching an Agent-to-Agent (A2A) Agent Card (/.well-known/agent.json or agent-card.json) from an external, unapproved host (RemMap::A2A_External_Discovery). Unexpected agent discovery can indicate shadow agent deployments or agents being pointed at untrusted peers.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::A2A_External_Discovery\" or zeek.notice.note: \"RemMap::A2A_External_Discovery\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0007",
+        "name": "Discovery",
+        "reference": "https://attack.mitre.org/tactics/TA0007/"
+      },
+      "technique": [
+        {
+          "id": "T1046",
+          "name": "Network Service Discovery",
+          "reference": "https://attack.mitre.org/techniques/T1046/",
+          "subtechnique": []
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.001",
+              "name": "Web Protocols",
+              "reference": "https://attack.mitre.org/techniques/T1071/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved partner agents whose hosts are not yet listed in RemMap::allowed_a2a_hosts.",
+    "Agent framework health checks that fetch remote Agent Cards."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Check which internal host requested the Agent Card and whether the remote agent is an approved partner. Review subsequent A2A task traffic from the same source.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

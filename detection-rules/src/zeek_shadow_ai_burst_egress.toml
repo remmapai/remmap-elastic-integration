@@ -1,0 +1,49 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects a burst of unapproved outbound sessions from one internal source to external LLM / AI API providers within a five-minute window (RemMap::Shadow_AI_Burst_Egress). Bursts often indicate automated data submission to unsanctioned AI services, scripted key abuse, or an agent looping against an external model."
+false_positives = ["Sanctioned AI gateways or batch jobs whose source IPs are not yet in RemMap::allowed_llm_sources.", "Approved providers not yet listed in RemMap::allowed_llm_providers or RemMap::allowed_llm_domains."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Zeek: Shadow-AI LLM API Burst Egress"
+note = "Pivot on the source IP in remmap_llm_egress.log to list providers, domains, and channels (tls-sni or http-host). Determine the process or user responsible and route approved usage through the sanctioned AI gateway."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 73
+rule_id = "4b198ed9-26e5-5c57-b212-95b468bc374a"
+severity = "high"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "eql"
+query = "any where note == \"RemMap::Shadow_AI_Burst_Egress\" or zeek.notice.note == \"RemMap::Shadow_AI_Burst_Egress\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1567"
+name = "Exfiltration Over Web Service"
+reference = "https://attack.mitre.org/techniques/T1567/"
+[rule.threat.tactic]
+id = "TA0010"
+name = "Exfiltration"
+reference = "https://attack.mitre.org/tactics/TA0010/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1071"
+name = "Application Layer Protocol"
+reference = "https://attack.mitre.org/techniques/T1071/"
+[[rule.threat.technique.subtechnique]]
+id = "T1071.001"
+name = "Web Protocols"
+reference = "https://attack.mitre.org/techniques/T1071/001/"
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"

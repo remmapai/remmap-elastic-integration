@@ -1,0 +1,60 @@
+{
+  "rule_id": "5ce9eff2-9074-50d3-8f7b-3675abb08eb9",
+  "name": "RemMap Zeek: Unexpected BGP Peer Session",
+  "description": "Detects BGP sessions on TCP/179 where neither endpoint is an approved BGP peer (RemMap::Net_Unexpected_BGP_Peer). Unexpected peering can indicate rogue routers, route hijacking preparation, or unauthorized network changes.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::Net_Unexpected_BGP_Peer\" or zeek.notice.note: \"RemMap::Net_Unexpected_BGP_Peer\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1557",
+          "name": "Adversary-in-the-Middle",
+          "reference": "https://attack.mitre.org/techniques/T1557/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Newly commissioned routers or route reflectors not yet added to RemMap::allowed_bgp_peers.",
+    "Network lab segments running routing daemons."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Validate both endpoints against the network inventory and router BGP neighbor configuration, and review router logs for session resets or prefix changes around the same time.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

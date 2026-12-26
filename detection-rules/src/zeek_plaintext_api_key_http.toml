@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects API keys and access tokens (for example AWS access key IDs, GitHub tokens, and AI provider API keys) observed in unencrypted HTTP headers or URIs (RemMap::Cred_Plaintext_API_Key_HTTP). The Zeek notice records only the credential type and location; secret values are redacted."
+false_positives = ["Internal services that pass non-production test keys over HTTP on isolated networks.", "Health checks that include placeholder tokens."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: Plaintext API Key or Token in Unencrypted HTTP"
+note = "Use the credential type and location (uri or header name) in the notice to find the client and server, rotate the exposed credential, and move the service to HTTPS."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 73
+rule_id = "c7d853f0-7e3b-5c38-af07-4028f7892ea0"
+severity = "high"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::Cred_Plaintext_API_Key_HTTP\" or zeek.notice.note: \"RemMap::Cred_Plaintext_API_Key_HTTP\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1552"
+name = "Unsecured Credentials"
+reference = "https://attack.mitre.org/techniques/T1552/"
+[[rule.threat.technique]]
+id = "T1040"
+name = "Network Sniffing"
+reference = "https://attack.mitre.org/techniques/T1040/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"

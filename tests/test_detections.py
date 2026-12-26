@@ -1,0 +1,231 @@
+"""Validation tests for RemMap Kibana detection rules and the Zeek AI security dashboard."""
+
+from __future__ import annotations
+
+import json
+import re
+import tomllib
+import unittest
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES_NDJSON = ROOT / "detection-rules" / "remmap-detection-rules.ndjson"
+SRC_DIR = ROOT / "detection-rules" / "src"
+DASHBOARD_NDJSON = ROOT / "dashboards" / "remmap-zeek-ai-security-dashboard.ndjson"
+
+SEVERITY_RISK = {"low": (1, 21), "medium": (22, 47), "high": (48, 73), "critical": (74, 100)}
+NOTICE_NAMES = {
+    "RemMap::MCP_Unencrypted_HTTP",
+    "RemMap::MCP_External_Endpoint",
+    "RemMap::A2A_External_Discovery",
+    "RemMap::A2A_Unencrypted_Task",
+    "RemMap::Shadow_AI_Burst_Egress",
+    "RemMap::DNS_High_Entropy_Label",
+    "RemMap::DNS_TXT_Tunnel_Burst",
+    "RemMap::DNS_Subdomain_Cardinality_Spike",
+    "RemMap::DNS_Unauthorized_DoH",
+    "RemMap::Net_Telnet_Management",
+    "RemMap::Net_Plaintext_SNMP",
+    "RemMap::Net_Unexpected_BGP_Peer",
+    "RemMap::Cloud_IMDSv1_Credential_Access",
+    "RemMap::Cred_Plaintext_API_Key_HTTP",
+}
+BANNED_PUBLIC_TERMS = re.compile(r"\b(lane[ -]?[12]|chief of staff|grokbuilds|badlands|internal phase)\b", re.IGNORECASE)
+
+
+def read_ndjson(path: Path) -> list[dict]:
+    objs = []
+    raw = path.read_text(encoding="utf-8")
+    if not raw.endswith("\n"):
+        raise AssertionError(f"{path.name} must end with a newline")
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip():
+            raise AssertionError(f"{path.name}:{n} blank line is not valid NDJSON")
+        obj = json.loads(line)
+        if not isinstance(obj, dict):
+            raise AssertionError(f"{path.name}:{n} is not a JSON object")
+        objs.append(obj)
+    return objs
+
+
+def balanced(query: str) -> bool:
+    depth = 0
+    in_str = False
+    esc = False
+    for ch in query:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\":
+            esc = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0 and not in_str
+
+
+def check_kql(query: str) -> None:
+    if not balanced(query):
+        raise AssertionError(f"unbalanced KQL: {query}")
+    if re.search(r"\b(and|or)\s*$", query.strip()) or re.search(r"^\s*(and|or)\b", query.strip()):
+        raise AssertionError(f"dangling boolean operator: {query}")
+    if re.search(r"\b(and|or)\s+(and|or)\b", query):
+        raise AssertionError(f"repeated boolean operator: {query}")
+
+
+class TestDetectionRules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.objects = read_ndjson(RULES_NDJSON)
+        cls.rules = [o for o in cls.objects if "rule_id" in o]
+        cls.summary = cls.objects[-1]
+
+    def test_rule_count_and_export_summary(self) -> None:
+        self.assertGreaterEqual(len(self.rules), 10)
+        self.assertLessEqual(len(self.rules), 12)
+        self.assertEqual(len(self.objects), len(self.rules) + 1)
+        self.assertEqual(self.summary.get("exported_rules_count"), len(self.rules))
+        self.assertEqual(self.summary.get("missing_rules_count"), 0)
+
+    def test_required_fields_and_values(self) -> None:
+        for rule in self.rules:
+            for key in ("rule_id", "name", "description", "query", "risk_score", "severity", "threat", "type", "language", "false_positives"):
+                self.assertIn(key, rule, f"{rule.get('name')} missing {key}")
+            uuid.UUID(rule["rule_id"])
+            self.assertTrue(rule["name"].startswith("RemMap "))
+            self.assertIn(rule["severity"], SEVERITY_RISK)
+            lo, hi = SEVERITY_RISK[rule["severity"]]
+            self.assertIsInstance(rule["risk_score"], int)
+            self.assertTrue(lo <= rule["risk_score"] <= hi, f"{rule['name']} risk {rule['risk_score']} outside {rule['severity']} range")
+            self.assertIn(rule["type"], ("query", "eql"))
+            if rule["type"] == "query":
+                self.assertIn(rule["language"], ("kuery", "lucene"))
+                check_kql(rule["query"])
+            else:
+                self.assertEqual(rule["language"], "eql")
+                self.assertRegex(rule["query"], r"^(any|sequence|sample)\b.*\bwhere\b")
+                self.assertTrue(balanced(rule["query"]))
+            self.assertTrue(rule["false_positives"], f"{rule['name']} has no false-positive notes")
+            self.assertTrue(rule["index"])
+            self.assertIsInstance(rule.get("enabled"), bool)
+
+    def test_mitre_attack_metadata(self) -> None:
+        for rule in self.rules:
+            self.assertTrue(rule["threat"], f"{rule['name']} has no MITRE mapping")
+            for th in rule["threat"]:
+                self.assertEqual(th["framework"], "MITRE ATT&CK")
+                self.assertRegex(th["tactic"]["id"], r"^TA\d{4}$")
+                self.assertTrue(th["tactic"]["name"])
+                self.assertTrue(th["tactic"]["reference"].startswith("https://attack.mitre.org/tactics/"))
+                self.assertTrue(th["technique"], f"{rule['name']} tactic without technique")
+                for tech in th["technique"]:
+                    self.assertRegex(tech["id"], r"^T\d{4}$")
+                    self.assertIsInstance(tech.get("subtechnique", []), list)
+                    for sub in tech.get("subtechnique", []):
+                        self.assertRegex(sub["id"], r"^T\d{4}\.\d{3}$")
+                        self.assertTrue(sub["id"].startswith(tech["id"] + "."))
+
+    def test_unique_rule_ids_and_names(self) -> None:
+        ids = [r["rule_id"] for r in self.rules]
+        names = [r["name"] for r in self.rules]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate rule_id")
+        self.assertEqual(len(names), len(set(names)), "duplicate rule name")
+
+    def test_every_zeek_notice_is_covered(self) -> None:
+        blob = " ".join(r["query"] for r in self.rules)
+        for notice in sorted(NOTICE_NAMES):
+            self.assertIn(notice, blob, f"no detection rule covers {notice}")
+        self.assertIn("aws.cloudtrail", blob)
+        self.assertIn("cluster-admin", blob)
+
+    def test_source_files_match_ndjson(self) -> None:
+        tomls = sorted(SRC_DIR.glob("*.toml"))
+        jsons = sorted(SRC_DIR.glob("*.json"))
+        self.assertEqual(len(tomls), len(self.rules))
+        self.assertEqual(len(jsons), len(self.rules))
+        by_id = {r["rule_id"]: r for r in self.rules}
+        for tf in tomls:
+            doc = tomllib.loads(tf.read_text(encoding="utf-8"))
+            rule = doc["rule"]
+            self.assertIn(rule["rule_id"], by_id)
+            ref = by_id[rule["rule_id"]]
+            for key in ("name", "query", "risk_score", "severity", "type", "language", "description"):
+                self.assertEqual(rule[key], ref[key], f"{tf.name} {key} differs from NDJSON")
+            self.assertEqual(len(rule["threat"]), len(ref["threat"]))
+            for th in rule["threat"]:
+                for tech in th.get("technique", []):
+                    if "subtechnique" in tech:
+                        self.assertIsInstance(tech["subtechnique"], list)
+            jf = tf.with_suffix(".json")
+            self.assertTrue(jf.is_file())
+            self.assertEqual(json.loads(jf.read_text(encoding="utf-8")), ref, f"{jf.name} differs from NDJSON")
+
+
+class TestDashboard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.objects = read_ndjson(DASHBOARD_NDJSON)
+        cls.saved = [o for o in cls.objects if "type" in o]
+        cls.summary = cls.objects[-1]
+
+    def test_structure(self) -> None:
+        self.assertEqual(self.summary.get("exportedCount"), len(self.saved))
+        self.assertEqual(self.summary.get("missingRefCount"), 0)
+        keys = [(o["type"], o["id"]) for o in self.saved]
+        self.assertEqual(len(keys), len(set(keys)), "duplicate saved object")
+        dashboards = [o for o in self.saved if o["type"] == "dashboard"]
+        self.assertEqual(len(dashboards), 1)
+        self.assertEqual(dashboards[0]["id"], "remmap-zeek-ai-security-dashboard")
+
+    def test_references_resolve(self) -> None:
+        known = {(o["type"], o["id"]) for o in self.saved}
+        for o in self.saved:
+            for ref in o.get("references", []):
+                self.assertIn((ref["type"], ref["id"]), known, f"{o['id']} references missing {ref}")
+
+    def test_panels_and_coverage(self) -> None:
+        dash = next(o for o in self.saved if o["type"] == "dashboard")
+        panels = json.loads(dash["attributes"]["panelsJSON"])
+        json.loads(dash["attributes"]["optionsJSON"])
+        self.assertGreaterEqual(len(panels), 4)
+        ref_names = {r["name"] for r in dash["references"]}
+        for p in panels:
+            self.assertIn(p["panelRefName"], ref_names)
+            for k in ("x", "y", "w", "h", "i"):
+                self.assertIn(k, p["gridData"])
+        searches = [o for o in self.saved if o["type"] == "search"]
+        self.assertEqual(len(searches), len(panels))
+        queries = []
+        for s in searches:
+            src = json.loads(s["attributes"]["kibanaSavedObjectMeta"]["searchSourceJSON"])
+            self.assertEqual(src["query"]["language"], "kuery")
+            check_kql(src["query"]["query"])
+            queries.append(src["query"]["query"])
+        blob = " ".join(queries)
+        for notice in sorted(NOTICE_NAMES):
+            self.assertIn(notice, blob, f"dashboard does not cover {notice}")
+        for needle in ("protocol:", "provider:", "aws.cloudtrail", "kubernetes.audit", "OSPF"):
+            self.assertIn(needle, blob)
+
+
+class TestPublicHygiene(unittest.TestCase):
+    def test_no_internal_terms_or_private_addresses(self) -> None:
+        files = [RULES_NDJSON, DASHBOARD_NDJSON, ROOT / "README.md", *SRC_DIR.glob("*")]
+        for f in files:
+            text = f.read_text(encoding="utf-8")
+            self.assertIsNone(BANNED_PUBLIC_TERMS.search(text), f"internal term in {f.name}")
+            self.assertNotRegex(text, r"\b(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)\b", f"private address in {f.name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

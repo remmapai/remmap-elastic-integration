@@ -1,0 +1,49 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects Agent-to-Agent task or message requests (tasks/send, tasks/get, message/send, message/stream) transmitted over unencrypted HTTP (RemMap::A2A_Unencrypted_Task). Plaintext A2A exchanges can leak task content, artifacts, and authentication tokens."
+false_positives = ["A2A agents communicating only within a loopback or exempt development subnet not listed in RemMap::mcp_plaintext_exempt_subnets."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: A2A Task or Message Sent Over Plaintext HTTP"
+note = "Review the JSON-RPC method and destination in remmap_ai_protocol.log and require TLS for the A2A endpoint."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 47
+rule_id = "ecda0b8d-9cb5-5e53-8756-1ad921e3b59a"
+severity = "medium"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::A2A_Unencrypted_Task\" or zeek.notice.note: \"RemMap::A2A_Unencrypted_Task\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1040"
+name = "Network Sniffing"
+reference = "https://attack.mitre.org/techniques/T1040/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1071"
+name = "Application Layer Protocol"
+reference = "https://attack.mitre.org/techniques/T1071/"
+[[rule.threat.technique.subtechnique]]
+id = "T1071.001"
+name = "Web Protocols"
+reference = "https://attack.mitre.org/techniques/T1071/001/"
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"

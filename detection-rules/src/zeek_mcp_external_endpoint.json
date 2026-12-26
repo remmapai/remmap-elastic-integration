@@ -1,0 +1,82 @@
+{
+  "rule_id": "0dc0a621-cd4a-5377-9c8c-04929f899d70",
+  "name": "RemMap Zeek: Internal Host Contacting External MCP Endpoint",
+  "description": "Detects an internal host contacting an external MCP endpoint that is not on the approved MCP host allowlist (RemMap::MCP_External_Endpoint). Unapproved external MCP servers can return tool definitions or results that manipulate AI agents, or receive sensitive context from them.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::MCP_External_Endpoint\" or zeek.notice.note: \"RemMap::MCP_External_Endpoint\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.001",
+              "name": "Web Protocols",
+              "reference": "https://attack.mitre.org/techniques/T1071/001/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Newly adopted SaaS MCP servers that have not yet been added to RemMap::allowed_mcp_hosts.",
+    "Developer workstations evaluating third-party MCP integrations."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Identify the external MCP host from the notice message and remmap_ai_protocol.log host/uri fields. Verify the business owner and data shared with the endpoint; add approved partners to RemMap::allowed_mcp_hosts.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

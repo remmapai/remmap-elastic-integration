@@ -1,0 +1,82 @@
+{
+  "rule_id": "90a4c191-1255-5e15-850d-09b0b6e108b8",
+  "name": "RemMap Zeek: MCP Traffic Over Unencrypted HTTP",
+  "description": "Detects Model Context Protocol (MCP) Streamable HTTP or SSE sessions carried over plaintext HTTP, as raised by the RemMap Zeek package notice RemMap::MCP_Unencrypted_HTTP. Plaintext MCP exposes JSON-RPC tool calls, session identifiers, and any credentials passed to MCP servers to on-path observers.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::MCP_Unencrypted_HTTP\" or zeek.notice.note: \"RemMap::MCP_Unencrypted_HTTP\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1040",
+          "name": "Network Sniffing",
+          "reference": "https://attack.mitre.org/techniques/T1040/",
+          "subtechnique": []
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.001",
+              "name": "Web Protocols",
+              "reference": "https://attack.mitre.org/techniques/T1071/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "MCP servers intentionally bound to loopback or an isolated development subnet that is not listed in RemMap::mcp_plaintext_exempt_subnets.",
+    "Lab or CI environments that exercise MCP over HTTP without TLS termination."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Review the notice msg, source and destination hosts, and the matching remmap_ai_protocol.log entry (transport, uri, jsonrpc_method). Confirm whether TLS is terminated elsewhere, then move the MCP server behind HTTPS or restrict it to an exempt internal subnet.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

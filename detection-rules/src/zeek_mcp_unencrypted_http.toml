@@ -1,0 +1,49 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects Model Context Protocol (MCP) Streamable HTTP or SSE sessions carried over plaintext HTTP, as raised by the RemMap Zeek package notice RemMap::MCP_Unencrypted_HTTP. Plaintext MCP exposes JSON-RPC tool calls, session identifiers, and any credentials passed to MCP servers to on-path observers."
+false_positives = ["MCP servers intentionally bound to loopback or an isolated development subnet that is not listed in RemMap::mcp_plaintext_exempt_subnets.", "Lab or CI environments that exercise MCP over HTTP without TLS termination."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: MCP Traffic Over Unencrypted HTTP"
+note = "Review the notice msg, source and destination hosts, and the matching remmap_ai_protocol.log entry (transport, uri, jsonrpc_method). Confirm whether TLS is terminated elsewhere, then move the MCP server behind HTTPS or restrict it to an exempt internal subnet."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 47
+rule_id = "90a4c191-1255-5e15-850d-09b0b6e108b8"
+severity = "medium"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::MCP_Unencrypted_HTTP\" or zeek.notice.note: \"RemMap::MCP_Unencrypted_HTTP\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1040"
+name = "Network Sniffing"
+reference = "https://attack.mitre.org/techniques/T1040/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1071"
+name = "Application Layer Protocol"
+reference = "https://attack.mitre.org/techniques/T1071/"
+[[rule.threat.technique.subtechnique]]
+id = "T1071.001"
+name = "Web Protocols"
+reference = "https://attack.mitre.org/techniques/T1071/001/"
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"

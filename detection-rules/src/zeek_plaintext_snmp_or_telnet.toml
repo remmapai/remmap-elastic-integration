@@ -1,0 +1,45 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects legacy cleartext management protocols on network infrastructure: unencrypted SNMPv1/v2c on UDP/161 or UDP/162 (RemMap::Net_Plaintext_SNMP, community strings redacted by Zeek) and Telnet sessions on TCP/23 (RemMap::Net_Telnet_Management). Both expose credentials and configuration to interception."
+false_positives = ["Legacy devices that only support SNMPv2c or Telnet and are isolated on a management network.", "Approved SNMP managers not yet listed in RemMap::allowed_snmp_managers."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: Plaintext SNMPv1/v2c or Telnet Management"
+note = "Identify the managed device and manager, then plan migration to SNMPv3 (authPriv) and SSH. Rotate any community strings or credentials that traversed the cleartext session."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 47
+rule_id = "369c6e44-7add-58a9-a66f-35a45b3b2514"
+severity = "medium"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::Net_Plaintext_SNMP\" or zeek.notice.note: \"RemMap::Net_Plaintext_SNMP\" or note: \"RemMap::Net_Telnet_Management\" or zeek.notice.note: \"RemMap::Net_Telnet_Management\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1040"
+name = "Network Sniffing"
+reference = "https://attack.mitre.org/techniques/T1040/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1021"
+name = "Remote Services"
+reference = "https://attack.mitre.org/techniques/T1021/"
+[rule.threat.tactic]
+id = "TA0008"
+name = "Lateral Movement"
+reference = "https://attack.mitre.org/tactics/TA0008/"

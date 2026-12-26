@@ -1,0 +1,82 @@
+{
+  "rule_id": "2d781961-0bba-5ec0-abe2-0e83a132de7b",
+  "name": "RemMap Zeek: Unauthorized DNS-over-HTTPS Resolver",
+  "description": "Detects connections to known public DNS-over-HTTPS resolvers that are not on the approved DoH allowlist, observed via TLS SNI or plaintext HTTP /dns-query requests (RemMap::DNS_Unauthorized_DoH). Unapproved DoH bypasses enterprise DNS monitoring and filtering.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::DNS_Unauthorized_DoH\" or zeek.notice.note: \"RemMap::DNS_Unauthorized_DoH\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.004",
+              "name": "DNS",
+              "reference": "https://attack.mitre.org/techniques/T1071/004/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1572",
+          "name": "Protocol Tunneling",
+          "reference": "https://attack.mitre.org/techniques/T1572/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Browsers or operating systems with built-in secure DNS enabled by default.",
+    "Corporate DoH resolvers not yet added to RemMap::allowed_doh_resolvers."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Identify the source host and DoH resolver, confirm whether secure DNS is managed by policy, and block or approve the resolver as appropriate.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

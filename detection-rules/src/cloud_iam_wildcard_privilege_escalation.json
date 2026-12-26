@@ -1,0 +1,101 @@
+{
+  "rule_id": "8324ceb4-cb4c-5672-9b29-5055bb169ed8",
+  "name": "RemMap Cloud: IAM Policy With Wildcard Administrator Privileges Granted",
+  "description": "Detects AWS IAM policy changes that grant wildcard administrative privileges: attaching the AdministratorAccess managed policy, or creating or updating inline or managed policies whose document allows every action (Action \"*\", including the URL-encoded form CloudTrail records). Also detects Kubernetes RBAC bindings that grant cluster-admin. These changes are common privilege-escalation and persistence steps after credential compromise.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "query",
+  "language": "kuery",
+  "query": "(event.dataset:\"aws.cloudtrail\" and event.action:(\"AttachUserPolicy\" or \"AttachRolePolicy\" or \"AttachGroupPolicy\") and aws.cloudtrail.request_parameters:*AdministratorAccess*) or (event.dataset:\"aws.cloudtrail\" and event.action:(\"PutUserPolicy\" or \"PutRolePolicy\" or \"PutGroupPolicy\" or \"CreatePolicy\" or \"CreatePolicyVersion\") and (aws.cloudtrail.request_parameters:*AdministratorAccess* or aws.cloudtrail.request_parameters:*Action%22%3A%22%2A%22* or aws.cloudtrail.request_parameters:*Action%22%3A%5B%22%2A%22* or aws.cloudtrail.request_parameters:\"*Action\\\":\\\"\\*\\\"*\")) or (event.dataset:\"kubernetes.audit_logs\" and kubernetes.audit.objectRef.resource:(\"clusterrolebindings\" or \"rolebindings\") and kubernetes.audit.requestObject.roleRef.name:\"cluster-admin\" and event.action:(\"create\" or \"update\" or \"patch\"))",
+  "index": [
+    "logs-*",
+    "filebeat-*",
+    "logs-aws.cloudtrail-*",
+    "logs-kubernetes.audit_logs-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Cloud",
+    "Kubernetes",
+    "IAM"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1098/",
+          "subtechnique": [
+            {
+              "id": "T1098.003",
+              "name": "Additional Cloud Roles",
+              "reference": "https://attack.mitre.org/techniques/T1098/003/"
+            }
+          ]
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "reference": "https://attack.mitre.org/techniques/T1078/",
+          "subtechnique": [
+            {
+              "id": "T1078.004",
+              "name": "Cloud Accounts",
+              "reference": "https://attack.mitre.org/techniques/T1078/004/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0003",
+        "name": "Persistence",
+        "reference": "https://attack.mitre.org/tactics/TA0003/"
+      },
+      "technique": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1098/",
+          "subtechnique": [
+            {
+              "id": "T1098.003",
+              "name": "Additional Cloud Roles",
+              "reference": "https://attack.mitre.org/techniques/T1098/003/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Infrastructure-as-code pipelines or break-glass administrators that legitimately attach AdministratorAccess.",
+    "Platform controllers that create cluster-admin bindings during cluster bootstrap."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Review the IAM principal or Kubernetes user that made the change, the target identity, source IP, and user agent, and compare against change tickets. Remove unauthorized grants and rotate credentials of the actor if compromise is suspected.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Generate RemMap Kibana detection rules (NDJSON + TOML sources) and the Zeek AI security dashboard NDJSON."""
+from __future__ import annotations
+
+import json
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES_DIR = ROOT / "detection-rules"
+DASH_DIR = ROOT / "dashboards"
+
+ATTACK = "https://attack.mitre.org"
+TACTICS = {
+    "TA0001": "Initial Access",
+    "TA0002": "Execution",
+    "TA0006": "Credential Access",
+    "TA0007": "Discovery",
+    "TA0008": "Lateral Movement",
+    "TA0010": "Exfiltration",
+    "TA0011": "Command and Control",
+    "TA0040": "Impact",
+    "TA0003": "Persistence",
+    "TA0004": "Privilege Escalation",
+    "TA0005": "Defense Evasion",
+}
+TECHNIQUES = {
+    "T1071.001": ("Application Layer Protocol", "Web Protocols", "T1071"),
+    "T1071.004": ("Application Layer Protocol", "DNS", "T1071"),
+    "T1572": ("Protocol Tunneling", None, None),
+    "T1048.003": ("Exfiltration Over Alternative Protocol", "Exfiltration Over Unencrypted Non-C2 Protocol", "T1048"),
+    "T1567": ("Exfiltration Over Web Service", None, None),
+    "T1552.005": ("Unsecured Credentials", "Cloud Instance Metadata API", "T1552"),
+    "T1552.001": ("Unsecured Credentials", "Credentials In Files", "T1552"),
+    "T1040": ("Network Sniffing", None, None),
+    "T1021": ("Remote Services", None, None),
+    "T1557": ("Adversary-in-the-Middle", None, None),
+    "T1046": ("Network Service Discovery", None, None),
+    "T1098.003": ("Account Manipulation", "Additional Cloud Roles", "T1098"),
+    "T1078.004": ("Valid Accounts", "Cloud Accounts", "T1078"),
+    "T1098.001": ("Account Manipulation", "Additional Cloud Credentials", "T1098"),
+    "T1552": ("Unsecured Credentials", None, None),
+}
+
+ZEEK_INDEX = ["logs-*", "zeek-*", "filebeat-*"]
+NOTICE_NOTE = 'note: "{n}" or zeek.notice.note: "{n}"'
+
+
+def notice_query(*notes: str) -> str:
+    parts = []
+    for n in notes:
+        parts.append(f'note: "{n}"')
+        parts.append(f'zeek.notice.note: "{n}"')
+    return " or ".join(parts)
+
+
+RULES = [
+    dict(
+        slug="zeek_mcp_unencrypted_http",
+        name="RemMap Zeek: MCP Traffic Over Unencrypted HTTP",
+        description="Detects Model Context Protocol (MCP) Streamable HTTP or SSE sessions carried over plaintext HTTP, as raised by the RemMap Zeek package notice RemMap::MCP_Unencrypted_HTTP. Plaintext MCP exposes JSON-RPC tool calls, session identifiers, and any credentials passed to MCP servers to on-path observers.",
+        query=notice_query("RemMap::MCP_Unencrypted_HTTP"),
+        severity="medium", risk_score=47,
+        threat=[("TA0006", ["T1040"]), ("TA0011", ["T1071.001"])],
+        false_positives=["MCP servers intentionally bound to loopback or an isolated development subnet that is not listed in RemMap::mcp_plaintext_exempt_subnets.", "Lab or CI environments that exercise MCP over HTTP without TLS termination."],
+        investigation="Review the notice msg, source and destination hosts, and the matching remmap_ai_protocol.log entry (transport, uri, jsonrpc_method). Confirm whether TLS is terminated elsewhere, then move the MCP server behind HTTPS or restrict it to an exempt internal subnet.",
+    ),
+    dict(
+        slug="zeek_mcp_external_endpoint",
+        name="RemMap Zeek: Internal Host Contacting External MCP Endpoint",
+        description="Detects an internal host contacting an external MCP endpoint that is not on the approved MCP host allowlist (RemMap::MCP_External_Endpoint). Unapproved external MCP servers can return tool definitions or results that manipulate AI agents, or receive sensitive context from them.",
+        query=notice_query("RemMap::MCP_External_Endpoint"),
+        severity="high", risk_score=73,
+        threat=[("TA0011", ["T1071.001"]), ("TA0010", ["T1567"])],
+        false_positives=["Newly adopted SaaS MCP servers that have not yet been added to RemMap::allowed_mcp_hosts.", "Developer workstations evaluating third-party MCP integrations."],
+        investigation="Identify the external MCP host from the notice message and remmap_ai_protocol.log host/uri fields. Verify the business owner and data shared with the endpoint; add approved partners to RemMap::allowed_mcp_hosts.",
+    ),
+    dict(
+        slug="zeek_a2a_external_discovery",
+        name="RemMap Zeek: External A2A Agent Card Discovery",
+        description="Detects an internal host fetching an Agent-to-Agent (A2A) Agent Card (/.well-known/agent.json or agent-card.json) from an external, unapproved host (RemMap::A2A_External_Discovery). Unexpected agent discovery can indicate shadow agent deployments or agents being pointed at untrusted peers.",
+        query=notice_query("RemMap::A2A_External_Discovery"),
+        severity="medium", risk_score=47,
+        threat=[("TA0007", ["T1046"]), ("TA0011", ["T1071.001"])],
+        false_positives=["Approved partner agents whose hosts are not yet listed in RemMap::allowed_a2a_hosts.", "Agent framework health checks that fetch remote Agent Cards."],
+        investigation="Check which internal host requested the Agent Card and whether the remote agent is an approved partner. Review subsequent A2A task traffic from the same source.",
+    ),
+    dict(
+        slug="zeek_a2a_unencrypted_task",
+        name="RemMap Zeek: A2A Task or Message Sent Over Plaintext HTTP",
+        description="Detects Agent-to-Agent task or message requests (tasks/send, tasks/get, message/send, message/stream) transmitted over unencrypted HTTP (RemMap::A2A_Unencrypted_Task). Plaintext A2A exchanges can leak task content, artifacts, and authentication tokens.",
+        query=notice_query("RemMap::A2A_Unencrypted_Task"),
+        severity="medium", risk_score=47,
+        threat=[("TA0006", ["T1040"]), ("TA0011", ["T1071.001"])],
+        false_positives=["A2A agents communicating only within a loopback or exempt development subnet not listed in RemMap::mcp_plaintext_exempt_subnets."],
+        investigation="Review the JSON-RPC method and destination in remmap_ai_protocol.log and require TLS for the A2A endpoint.",
+    ),
+    dict(
+        slug="zeek_shadow_ai_burst_egress",
+        name="RemMap Zeek: Shadow-AI LLM API Burst Egress",
+        description="Detects a burst of unapproved outbound sessions from one internal source to external LLM / AI API providers within a five-minute window (RemMap::Shadow_AI_Burst_Egress). Bursts often indicate automated data submission to unsanctioned AI services, scripted key abuse, or an agent looping against an external model.",
+        query=notice_query("RemMap::Shadow_AI_Burst_Egress"),
+        language="eql",
+        severity="high", risk_score=73,
+        threat=[("TA0010", ["T1567"]), ("TA0011", ["T1071.001"])],
+        false_positives=["Sanctioned AI gateways or batch jobs whose source IPs are not yet in RemMap::allowed_llm_sources.", "Approved providers not yet listed in RemMap::allowed_llm_providers or RemMap::allowed_llm_domains."],
+        investigation="Pivot on the source IP in remmap_llm_egress.log to list providers, domains, and channels (tls-sni or http-host). Determine the process or user responsible and route approved usage through the sanctioned AI gateway.",
+    ),
+    dict(
+        slug="zeek_dns_tunneling",
+        name="RemMap Zeek: DNS Tunneling Indicators (High Entropy, TXT Burst, Cardinality Spike)",
+        description="Detects DNS tunneling and DNS-based exfiltration indicators raised by the RemMap Zeek package: long high-entropy leftmost labels (RemMap::DNS_High_Entropy_Label), bursts of TXT/NULL queries to one base domain (RemMap::DNS_TXT_Tunnel_Burst), and spikes in unique subdomains per source and base domain (RemMap::DNS_Subdomain_Cardinality_Spike).",
+        query=notice_query("RemMap::DNS_High_Entropy_Label", "RemMap::DNS_TXT_Tunnel_Burst", "RemMap::DNS_Subdomain_Cardinality_Spike"),
+        severity="high", risk_score=73,
+        threat=[("TA0011", ["T1071.004", "T1572"]), ("TA0010", ["T1048.003"])],
+        false_positives=["Anti-spam, reputation, and CDN services that encode hashes or tokens in DNS labels.", "Security products that perform high-volume TXT lookups."],
+        investigation="Extract the base domain and source from the notice message, review dns.log for query types, label lengths, and response sizes, and check whether the base domain is newly registered or rare in the environment.",
+    ),
+    dict(
+        slug="zeek_unauthorized_doh",
+        name="RemMap Zeek: Unauthorized DNS-over-HTTPS Resolver",
+        description="Detects connections to known public DNS-over-HTTPS resolvers that are not on the approved DoH allowlist, observed via TLS SNI or plaintext HTTP /dns-query requests (RemMap::DNS_Unauthorized_DoH). Unapproved DoH bypasses enterprise DNS monitoring and filtering.",
+        query=notice_query("RemMap::DNS_Unauthorized_DoH"),
+        severity="medium", risk_score=47,
+        threat=[("TA0011", ["T1071.004"]), ("TA0005", ["T1572"])],
+        false_positives=["Browsers or operating systems with built-in secure DNS enabled by default.", "Corporate DoH resolvers not yet added to RemMap::allowed_doh_resolvers."],
+        investigation="Identify the source host and DoH resolver, confirm whether secure DNS is managed by policy, and block or approve the resolver as appropriate.",
+    ),
+    dict(
+        slug="zeek_unexpected_bgp_peer",
+        name="RemMap Zeek: Unexpected BGP Peer Session",
+        description="Detects BGP sessions on TCP/179 where neither endpoint is an approved BGP peer (RemMap::Net_Unexpected_BGP_Peer). Unexpected peering can indicate rogue routers, route hijacking preparation, or unauthorized network changes.",
+        query=notice_query("RemMap::Net_Unexpected_BGP_Peer"),
+        severity="high", risk_score=73,
+        threat=[("TA0005", ["T1557"])],
+        false_positives=["Newly commissioned routers or route reflectors not yet added to RemMap::allowed_bgp_peers.", "Network lab segments running routing daemons."],
+        investigation="Validate both endpoints against the network inventory and router BGP neighbor configuration, and review router logs for session resets or prefix changes around the same time.",
+    ),
+    dict(
+        slug="zeek_plaintext_snmp_or_telnet",
+        name="RemMap Zeek: Plaintext SNMPv1/v2c or Telnet Management",
+        description="Detects legacy cleartext management protocols on network infrastructure: unencrypted SNMPv1/v2c on UDP/161 or UDP/162 (RemMap::Net_Plaintext_SNMP, community strings redacted by Zeek) and Telnet sessions on TCP/23 (RemMap::Net_Telnet_Management). Both expose credentials and configuration to interception.",
+        query=notice_query("RemMap::Net_Plaintext_SNMP", "RemMap::Net_Telnet_Management"),
+        severity="medium", risk_score=47,
+        threat=[("TA0006", ["T1040"]), ("TA0008", ["T1021"])],
+        false_positives=["Legacy devices that only support SNMPv2c or Telnet and are isolated on a management network.", "Approved SNMP managers not yet listed in RemMap::allowed_snmp_managers."],
+        investigation="Identify the managed device and manager, then plan migration to SNMPv3 (authPriv) and SSH. Rotate any community strings or credentials that traversed the cleartext session.",
+    ),
+    dict(
+        slug="zeek_cloud_imdsv1_credential_access",
+        name="RemMap Zeek: Cloud Instance Metadata Credential Access (IMDSv1, GCP, ECS)",
+        description="Detects requests for cloud instance or task credentials from metadata services: AWS IMDSv1 security-credential requests without an X-aws-ec2-metadata-token header, GCP metadata service-account token requests, and AWS ECS task credential endpoints (RemMap::Cloud_IMDSv1_Credential_Access). IMDSv1 is commonly abused through SSRF to steal role credentials.",
+        query=notice_query("RemMap::Cloud_IMDSv1_Credential_Access"),
+        severity="high", risk_score=73,
+        threat=[("TA0006", ["T1552.005"])],
+        false_positives=["Legacy SDKs, agents, or base images that still use IMDSv1 to obtain role credentials.", "Instance bootstrap scripts retrieving credentials during provisioning."],
+        investigation="Identify the requesting workload and URI from the notice message, check CloudTrail or cloud audit logs for use of the role credentials from unexpected addresses, and enforce IMDSv2 (HttpTokens=required).",
+    ),
+    dict(
+        slug="zeek_plaintext_api_key_http",
+        name="RemMap Zeek: Plaintext API Key or Token in Unencrypted HTTP",
+        description="Detects API keys and access tokens (for example AWS access key IDs, GitHub tokens, and AI provider API keys) observed in unencrypted HTTP headers or URIs (RemMap::Cred_Plaintext_API_Key_HTTP). The Zeek notice records only the credential type and location; secret values are redacted.",
+        query=notice_query("RemMap::Cred_Plaintext_API_Key_HTTP"),
+        severity="high", risk_score=73,
+        threat=[("TA0006", ["T1552", "T1040"])],
+        false_positives=["Internal services that pass non-production test keys over HTTP on isolated networks.", "Health checks that include placeholder tokens."],
+        investigation="Use the credential type and location (uri or header name) in the notice to find the client and server, rotate the exposed credential, and move the service to HTTPS.",
+    ),
+    dict(
+        slug="cloud_iam_wildcard_privilege_escalation",
+        name="RemMap Cloud: IAM Policy With Wildcard Administrator Privileges Granted",
+        description="Detects AWS IAM policy changes that grant wildcard administrative privileges: attaching the AdministratorAccess managed policy, or creating or updating inline or managed policies whose document allows every action (Action \"*\", including the URL-encoded form CloudTrail records). Also detects Kubernetes RBAC bindings that grant cluster-admin. These changes are common privilege-escalation and persistence steps after credential compromise.",
+        query='(event.dataset:"aws.cloudtrail" and event.action:("AttachUserPolicy" or "AttachRolePolicy" or "AttachGroupPolicy") and aws.cloudtrail.request_parameters:*AdministratorAccess*) or (event.dataset:"aws.cloudtrail" and event.action:("PutUserPolicy" or "PutRolePolicy" or "PutGroupPolicy" or "CreatePolicy" or "CreatePolicyVersion") and (aws.cloudtrail.request_parameters:*AdministratorAccess* or aws.cloudtrail.request_parameters:*Action%22%3A%22%2A%22* or aws.cloudtrail.request_parameters:*Action%22%3A%5B%22%2A%22* or aws.cloudtrail.request_parameters:"*Action\\":\\"\\*\\"*")) or (event.dataset:"kubernetes.audit_logs" and kubernetes.audit.objectRef.resource:("clusterrolebindings" or "rolebindings") and kubernetes.audit.requestObject.roleRef.name:"cluster-admin" and event.action:("create" or "update" or "patch"))',
+        index=["logs-*", "filebeat-*", "logs-aws.cloudtrail-*", "logs-kubernetes.audit_logs-*"],
+        severity="high", risk_score=73,
+        threat=[("TA0004", ["T1098.003", "T1078.004"]), ("TA0003", ["T1098.003"])],
+        false_positives=["Infrastructure-as-code pipelines or break-glass administrators that legitimately attach AdministratorAccess.", "Platform controllers that create cluster-admin bindings during cluster bootstrap."],
+        investigation="Review the IAM principal or Kubernetes user that made the change, the target identity, source IP, and user agent, and compare against change tickets. Remove unauthorized grants and rotate credentials of the actor if compromise is suspected.",
+    ),
+]
+
+
+def rule_id(slug: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://remmap.com/elastic/detection-rules/{slug}"))
+
+
+def threat_json(threat):
+    out = []
+    for tactic, techs in threat:
+        entry = {
+            "framework": "MITRE ATT&CK",
+            "tactic": {"id": tactic, "name": TACTICS[tactic], "reference": f"{ATTACK}/tactics/{tactic}/"},
+            "technique": [],
+        }
+        grouped: dict[str, dict] = {}
+        for t in techs:
+            name, sub, parent = TECHNIQUES[t]
+            if sub is None:
+                grouped.setdefault(t, {"id": t, "name": name, "reference": f"{ATTACK}/techniques/{t}/", "subtechnique": []})
+            else:
+                g = grouped.setdefault(parent, {"id": parent, "name": name, "reference": f"{ATTACK}/techniques/{parent}/", "subtechnique": []})
+                g["subtechnique"].append({"id": t, "name": sub, "reference": f"{ATTACK}/techniques/{parent}/{t.split('.')[1]}/"})
+        entry["technique"] = list(grouped.values())
+        out.append(entry)
+    return out
+
+
+def build_rule(r: dict) -> dict:
+    lang = r.get("language", "kuery")
+    query = r["query"]
+    if lang == "eql":
+        query = "any where " + " or ".join(
+            f'{f} == "{n}"' for n in ["RemMap::Shadow_AI_Burst_Egress"] for f in ("note", "zeek.notice.note")
+        )
+    return {
+        "rule_id": rule_id(r["slug"]),
+        "name": r["name"],
+        "description": r["description"],
+        "risk_score": r["risk_score"],
+        "severity": r["severity"],
+        "type": "eql" if lang == "eql" else "query",
+        "language": lang,
+        "query": query,
+        "index": r.get("index", ZEEK_INDEX),
+        "from": "now-6m",
+        "to": "now",
+        "interval": "5m",
+        "max_signals": 100,
+        "enabled": True,
+        "tags": ["RemMap", "Zeek", "Network", "AI Security"] if r["slug"].startswith("zeek") else ["RemMap", "Cloud", "Kubernetes", "IAM"],
+        "threat": threat_json(r["threat"]),
+        "false_positives": r["false_positives"],
+        "references": ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"],
+        "note": r["investigation"],
+        "author": ["RemMap"],
+        "license": "MIT",
+        "version": 1,
+        "actions": [],
+        "exceptions_list": [],
+    }
+
+
+def toml_str(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False)
+
+
+def to_toml(rule: dict, slug: str) -> str:
+    lines = ["[metadata]", 'creation_date = "2026/12/25"', 'maturity = "production"', 'updated_date = "2026/12/25"', 'integration = ["zeek"]' if slug.startswith("zeek") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
+    order = ["author", "description", "false_positives", "from", "index", "language", "license", "name", "note", "references", "risk_score", "rule_id", "severity", "tags", "type", "query"]
+    for k in order:
+        v = rule[k]
+        if isinstance(v, list):
+            lines.append(f"{k} = [{', '.join(toml_str(x) for x in v)}]")
+        elif isinstance(v, int):
+            lines.append(f"{k} = {v}")
+        else:
+            lines.append(f"{k} = {toml_str(v)}")
+    for th in rule["threat"]:
+        lines += ["", "[[rule.threat]]", f'framework = {toml_str(th["framework"])}']
+        for tech in th["technique"]:
+            lines += ["[[rule.threat.technique]]", f'id = {toml_str(tech["id"])}', f'name = {toml_str(tech["name"])}', f'reference = {toml_str(tech["reference"])}']
+            for st in tech["subtechnique"]:
+                lines += ["[[rule.threat.technique.subtechnique]]", f'id = {toml_str(st["id"])}', f'name = {toml_str(st["name"])}', f'reference = {toml_str(st["reference"])}']
+        t = th["tactic"]
+        lines += ["[rule.threat.tactic]", f'id = {toml_str(t["id"])}', f'name = {toml_str(t["name"])}', f'reference = {toml_str(t["reference"])}']
+    return "\n".join(lines) + "\n"
+
+
+def ndjson_line(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def write_rules() -> list[dict]:
+    RULES_DIR.mkdir(exist_ok=True)
+    (RULES_DIR / "src").mkdir(exist_ok=True)
+    rules = [build_rule(r) for r in RULES]
+    lines = [ndjson_line(x) for x in rules]
+    lines.append(ndjson_line({"exported_count": len(rules), "exported_rules_count": len(rules), "missing_rules": [], "missing_rules_count": 0}))
+    (RULES_DIR / "remmap-detection-rules.ndjson").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for r, src in zip(rules, RULES):
+        (RULES_DIR / "src" / f"{src['slug']}.toml").write_text(to_toml(r, src["slug"]), encoding="utf-8")
+        (RULES_DIR / "src" / f"{src['slug']}.json").write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return rules
+
+
+DATA_VIEW_ID = "remmap-zeek-ai-security-logs"
+PANELS = [
+    ("remmap-zeek-ai-protocol-activity", "AI/MCP Protocol Activity (remmap_ai_protocol)",
+     'protocol: ("mcp" or "a2a")', ["protocol", "transport", "host", "uri", "jsonrpc_method", "id.orig_h", "id.resp_h"]),
+    ("remmap-zeek-mcp-a2a-notices", "MCP and A2A Notices",
+     notice_query("RemMap::MCP_Unencrypted_HTTP", "RemMap::MCP_External_Endpoint", "RemMap::A2A_External_Discovery", "RemMap::A2A_Unencrypted_Task"),
+     ["note", "msg", "id.orig_h", "id.resp_h"]),
+    ("remmap-zeek-shadow-ai-egress", "Shadow-AI LLM Egress by Provider (remmap_llm_egress)",
+     'provider: * and approved: false', ["provider", "domain", "channel", "approved", "id.orig_h"]),
+    ("remmap-zeek-shadow-ai-notices", "Shadow-AI Egress and Burst Notices",
+     notice_query("RemMap::Shadow_AI_Egress", "RemMap::Shadow_AI_Burst_Egress"), ["note", "msg", "id.orig_h"]),
+    ("remmap-zeek-dns-exfil-doh", "DNS Tunneling and Unauthorized DoH Notices",
+     notice_query("RemMap::DNS_High_Entropy_Label", "RemMap::DNS_TXT_Tunnel_Burst", "RemMap::DNS_Subdomain_Cardinality_Spike", "RemMap::DNS_Unauthorized_DoH"),
+     ["note", "msg", "id.orig_h", "id.resp_h"]),
+    ("remmap-zeek-cloud-imds-credentials", "Cloud IMDS and Plaintext Credential Notices",
+     notice_query("RemMap::Cloud_IMDSv1_Credential_Access", "RemMap::Cred_Plaintext_API_Key_HTTP"), ["note", "msg", "id.orig_h", "id.resp_h"]),
+    ("remmap-zeek-network-control-plane", "BGP Peers and Plaintext SNMP/Telnet Management Notices",
+     notice_query("RemMap::Net_Unexpected_BGP_Peer", "RemMap::Net_Plaintext_SNMP", "RemMap::Net_Telnet_Management"), ["note", "msg", "id.orig_h", "id.resp_h"]),
+    ("remmap-cloud-iam-k8s-ospf", "Cloud IAM Wildcard Grants, Kubernetes cluster-admin Bindings, and OSPF Adjacency Changes",
+     '(event.dataset:"aws.cloudtrail" and event.provider:"iam.amazonaws.com" and event.action:("AttachUserPolicy" or "AttachRolePolicy" or "AttachGroupPolicy" or "PutUserPolicy" or "PutRolePolicy" or "CreatePolicy" or "CreatePolicyVersion")) or (kubernetes.audit.objectRef.resource:("clusterrolebindings" or "rolebindings" or "clusterroles")) or (message: *OSPF* and message: (*ADJCHG* or *neighbor* or *authentication*))',
+     ["event.dataset", "event.action", "user.name", "source.ip", "message"]),
+]
+
+
+def write_dashboard() -> None:
+    DASH_DIR.mkdir(exist_ok=True)
+    objs = [{
+        "id": DATA_VIEW_ID,
+        "type": "index-pattern",
+        "attributes": {"title": "logs-*,zeek-*,filebeat-*", "name": "RemMap Zeek and Cloud Security Logs", "timeFieldName": "@timestamp"},
+        "references": [],
+        "managed": False,
+        "coreMigrationVersion": "8.8.0",
+    }]
+    panels = []
+    dash_refs = []
+    for i, (sid, title, query, columns) in enumerate(PANELS):
+        objs.append({
+            "id": sid,
+            "type": "search",
+            "attributes": {
+                "title": f"[RemMap] {title}",
+                "description": title,
+                "columns": columns,
+                "sort": [["@timestamp", "desc"]],
+                "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps({"indexRefName": "kibanaSavedObjectMeta.searchSourceJSON.index", "query": {"query": query, "language": "kuery"}, "filter": []}, separators=(",", ":"))},
+            },
+            "references": [{"id": DATA_VIEW_ID, "name": "kibanaSavedObjectMeta.searchSourceJSON.index", "type": "index-pattern"}],
+            "managed": False,
+            "coreMigrationVersion": "8.8.0",
+        })
+        x = 0 if i % 2 == 0 else 24
+        y = (i // 2) * 15
+        panels.append({"version": "8.12.0", "type": "search", "gridData": {"x": x, "y": y, "w": 24, "h": 15, "i": str(i)}, "panelIndex": str(i), "embeddableConfig": {"title": title}, "panelRefName": f"panel_{i}"})
+        dash_refs.append({"id": sid, "name": f"panel_{i}", "type": "search"})
+    objs.append({
+        "id": "remmap-zeek-ai-security-dashboard",
+        "type": "dashboard",
+        "attributes": {
+            "title": "[RemMap] Zeek AI and Network Security",
+            "description": "AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes from RemMap Zeek AI Security logs.",
+            "panelsJSON": json.dumps(panels, separators=(",", ":")),
+            "optionsJSON": json.dumps({"useMargins": True, "syncColors": False, "hidePanelTitles": False}, separators=(",", ":")),
+            "timeRestore": True,
+            "timeTo": "now",
+            "timeFrom": "now-24h",
+            "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps({"query": {"query": "", "language": "kuery"}, "filter": []}, separators=(",", ":"))},
+        },
+        "references": dash_refs,
+        "managed": False,
+        "coreMigrationVersion": "8.8.0",
+    })
+    lines = [ndjson_line(o) for o in objs]
+    lines.append(ndjson_line({"exportedCount": len(objs), "missingRefCount": 0, "missingReferences": []}))
+    (DASH_DIR / "remmap-zeek-ai-security-dashboard.ndjson").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    rs = write_rules()
+    write_dashboard()
+    print(f"Generated {len(rs)} rules and dashboard")

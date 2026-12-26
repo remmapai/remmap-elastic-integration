@@ -1,0 +1,82 @@
+{
+  "rule_id": "4b198ed9-26e5-5c57-b212-95b468bc374a",
+  "name": "RemMap Zeek: Shadow-AI LLM API Burst Egress",
+  "description": "Detects a burst of unapproved outbound sessions from one internal source to external LLM / AI API providers within a five-minute window (RemMap::Shadow_AI_Burst_Egress). Bursts often indicate automated data submission to unsanctioned AI services, scripted key abuse, or an agent looping against an external model.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where note == \"RemMap::Shadow_AI_Burst_Egress\" or zeek.notice.note == \"RemMap::Shadow_AI_Burst_Egress\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.001",
+              "name": "Web Protocols",
+              "reference": "https://attack.mitre.org/techniques/T1071/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Sanctioned AI gateways or batch jobs whose source IPs are not yet in RemMap::allowed_llm_sources.",
+    "Approved providers not yet listed in RemMap::allowed_llm_providers or RemMap::allowed_llm_domains."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Pivot on the source IP in remmap_llm_egress.log to list providers, domains, and channels (tls-sni or http-host). Determine the process or user responsible and route approved usage through the sanctioned AI gateway.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

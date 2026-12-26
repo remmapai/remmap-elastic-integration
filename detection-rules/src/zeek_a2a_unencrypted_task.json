@@ -1,0 +1,81 @@
+{
+  "rule_id": "ecda0b8d-9cb5-5e53-8756-1ad921e3b59a",
+  "name": "RemMap Zeek: A2A Task or Message Sent Over Plaintext HTTP",
+  "description": "Detects Agent-to-Agent task or message requests (tasks/send, tasks/get, message/send, message/stream) transmitted over unencrypted HTTP (RemMap::A2A_Unencrypted_Task). Plaintext A2A exchanges can leak task content, artifacts, and authentication tokens.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::A2A_Unencrypted_Task\" or zeek.notice.note: \"RemMap::A2A_Unencrypted_Task\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1040",
+          "name": "Network Sniffing",
+          "reference": "https://attack.mitre.org/techniques/T1040/",
+          "subtechnique": []
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "reference": "https://attack.mitre.org/techniques/T1071/",
+          "subtechnique": [
+            {
+              "id": "T1071.001",
+              "name": "Web Protocols",
+              "reference": "https://attack.mitre.org/techniques/T1071/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "A2A agents communicating only within a loopback or exempt development subnet not listed in RemMap::mcp_plaintext_exempt_subnets."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Review the JSON-RPC method and destination in remmap_ai_protocol.log and require TLS for the A2A endpoint.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

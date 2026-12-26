@@ -1,0 +1,66 @@
+{
+  "rule_id": "c7d853f0-7e3b-5c38-af07-4028f7892ea0",
+  "name": "RemMap Zeek: Plaintext API Key or Token in Unencrypted HTTP",
+  "description": "Detects API keys and access tokens (for example AWS access key IDs, GitHub tokens, and AI provider API keys) observed in unencrypted HTTP headers or URIs (RemMap::Cred_Plaintext_API_Key_HTTP). The Zeek notice records only the credential type and location; secret values are redacted.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "query",
+  "language": "kuery",
+  "query": "note: \"RemMap::Cred_Plaintext_API_Key_HTTP\" or zeek.notice.note: \"RemMap::Cred_Plaintext_API_Key_HTTP\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Zeek",
+    "Network",
+    "AI Security"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": []
+        },
+        {
+          "id": "T1040",
+          "name": "Network Sniffing",
+          "reference": "https://attack.mitre.org/techniques/T1040/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Internal services that pass non-production test keys over HTTP on isolated networks.",
+    "Health checks that include placeholder tokens."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap-zeek-ai-security",
+    "https://remmap.com/tools"
+  ],
+  "note": "Use the credential type and location (uri or header name) in the notice to find the client and server, rotate the exposed credential, and move the service to HTTPS.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

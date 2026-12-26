@@ -1,0 +1,49 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects connections to known public DNS-over-HTTPS resolvers that are not on the approved DoH allowlist, observed via TLS SNI or plaintext HTTP /dns-query requests (RemMap::DNS_Unauthorized_DoH). Unapproved DoH bypasses enterprise DNS monitoring and filtering."
+false_positives = ["Browsers or operating systems with built-in secure DNS enabled by default.", "Corporate DoH resolvers not yet added to RemMap::allowed_doh_resolvers."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: Unauthorized DNS-over-HTTPS Resolver"
+note = "Identify the source host and DoH resolver, confirm whether secure DNS is managed by policy, and block or approve the resolver as appropriate."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 47
+rule_id = "2d781961-0bba-5ec0-abe2-0e83a132de7b"
+severity = "medium"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::DNS_Unauthorized_DoH\" or zeek.notice.note: \"RemMap::DNS_Unauthorized_DoH\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1071"
+name = "Application Layer Protocol"
+reference = "https://attack.mitre.org/techniques/T1071/"
+[[rule.threat.technique.subtechnique]]
+id = "T1071.004"
+name = "DNS"
+reference = "https://attack.mitre.org/techniques/T1071/004/"
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1572"
+name = "Protocol Tunneling"
+reference = "https://attack.mitre.org/techniques/T1572/"
+[rule.threat.tactic]
+id = "TA0005"
+name = "Defense Evasion"
+reference = "https://attack.mitre.org/tactics/TA0005/"

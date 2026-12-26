@@ -1,0 +1,57 @@
+[metadata]
+creation_date = "2026/12/25"
+maturity = "production"
+updated_date = "2026/12/25"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects DNS tunneling and DNS-based exfiltration indicators raised by the RemMap Zeek package: long high-entropy leftmost labels (RemMap::DNS_High_Entropy_Label), bursts of TXT/NULL queries to one base domain (RemMap::DNS_TXT_Tunnel_Burst), and spikes in unique subdomains per source and base domain (RemMap::DNS_Subdomain_Cardinality_Spike)."
+false_positives = ["Anti-spam, reputation, and CDN services that encode hashes or tokens in DNS labels.", "Security products that perform high-volume TXT lookups."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Zeek: DNS Tunneling Indicators (High Entropy, TXT Burst, Cardinality Spike)"
+note = "Extract the base domain and source from the notice message, review dns.log for query types, label lengths, and response sizes, and check whether the base domain is newly registered or rare in the environment."
+references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]
+risk_score = 73
+rule_id = "92bb0682-4c81-57b5-b22c-522e22917557"
+severity = "high"
+tags = ["RemMap", "Zeek", "Network", "AI Security"]
+type = "query"
+query = "note: \"RemMap::DNS_High_Entropy_Label\" or zeek.notice.note: \"RemMap::DNS_High_Entropy_Label\" or note: \"RemMap::DNS_TXT_Tunnel_Burst\" or zeek.notice.note: \"RemMap::DNS_TXT_Tunnel_Burst\" or note: \"RemMap::DNS_Subdomain_Cardinality_Spike\" or zeek.notice.note: \"RemMap::DNS_Subdomain_Cardinality_Spike\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1071"
+name = "Application Layer Protocol"
+reference = "https://attack.mitre.org/techniques/T1071/"
+[[rule.threat.technique.subtechnique]]
+id = "T1071.004"
+name = "DNS"
+reference = "https://attack.mitre.org/techniques/T1071/004/"
+[[rule.threat.technique]]
+id = "T1572"
+name = "Protocol Tunneling"
+reference = "https://attack.mitre.org/techniques/T1572/"
+[rule.threat.tactic]
+id = "TA0011"
+name = "Command and Control"
+reference = "https://attack.mitre.org/tactics/TA0011/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1048"
+name = "Exfiltration Over Alternative Protocol"
+reference = "https://attack.mitre.org/techniques/T1048/"
+[[rule.threat.technique.subtechnique]]
+id = "T1048.003"
+name = "Exfiltration Over Unencrypted Non-C2 Protocol"
+reference = "https://attack.mitre.org/techniques/T1048/003/"
+[rule.threat.tactic]
+id = "TA0010"
+name = "Exfiltration"
+reference = "https://attack.mitre.org/tactics/TA0010/"

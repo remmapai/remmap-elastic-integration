@@ -2,17 +2,19 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.1.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana** at **$0**:
+Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.2.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana** at **$0**:
 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
 - **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (`remmap-skill-scan`, `remmap-ci-audit`, `remmap-mcp-scan`, `remmap-a2a-audit`, `remmap-k8s-iac-audit`) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
+- **Kibana Detection Rules (new in v0.2.0):** 12 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
+- **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
 
 ## Quick Start
 
 ### 1. Install the Fleet Integration `.zip`
 
-Download `remmap_ai_security-0.1.0.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.1.0) or build locally:
+Download `remmap_ai_security-0.2.0.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.2.0) or build locally:
 
 ```bash
 python3 scripts/build_package.py
@@ -21,13 +23,86 @@ python3 scripts/build_package.py
 Upload via **Kibana -> Fleet -> Integrations -> Upload integration package** or install with `elastic-package`:
 
 ```bash
-elastic-package install --zip dist/remmap_ai_security-0.1.0.zip
+elastic-package install --zip dist/remmap_ai_security-0.2.0.zip
 ```
 
 ### 2. Normalize RemMap & NVIDIA SkillSpector SARIF 2.1.0 to ECS NDJSON
 
 ```bash
 python3 scripts/sarif_to_ndjson.py remmap-skill-scan.sarif skillspector.sarif -o /var/log/remmap/sarif-findings.ndjson
+```
+
+## Detection Rules (v0.2.0)
+
+| Rule | Source signal | Severity | Risk |
+| --- | --- | --- | --- |
+| MCP Traffic Over Unencrypted HTTP | `RemMap::MCP_Unencrypted_HTTP` | medium | 47 |
+| Internal Host Contacting External MCP Endpoint | `RemMap::MCP_External_Endpoint` | high | 73 |
+| External A2A Agent Card Discovery | `RemMap::A2A_External_Discovery` | medium | 47 |
+| A2A Task or Message Sent Over Plaintext HTTP | `RemMap::A2A_Unencrypted_Task` | medium | 47 |
+| Shadow-AI LLM API Burst Egress (EQL) | `RemMap::Shadow_AI_Burst_Egress` | high | 73 |
+| DNS Tunneling Indicators (High Entropy, TXT Burst, Cardinality Spike) | `RemMap::DNS_High_Entropy_Label`, `RemMap::DNS_TXT_Tunnel_Burst`, `RemMap::DNS_Subdomain_Cardinality_Spike` | high | 73 |
+| Unauthorized DNS-over-HTTPS Resolver | `RemMap::DNS_Unauthorized_DoH` | medium | 47 |
+| Unexpected BGP Peer Session | `RemMap::Net_Unexpected_BGP_Peer` | high | 73 |
+| Plaintext SNMPv1/v2c or Telnet Management | `RemMap::Net_Plaintext_SNMP`, `RemMap::Net_Telnet_Management` | medium | 47 |
+| Cloud Instance Metadata Credential Access (IMDSv1, GCP, ECS) | `RemMap::Cloud_IMDSv1_Credential_Access` | high | 73 |
+| Plaintext API Key or Token in Unencrypted HTTP | `RemMap::Cred_Plaintext_API_Key_HTTP` | high | 73 |
+| IAM Policy With Wildcard Administrator Privileges Granted | AWS CloudTrail IAM policy changes, Kubernetes audit `cluster-admin` bindings | high | 73 |
+
+Every rule includes MITRE ATT&CK tactic and technique metadata, severity, risk score, false-positive notes, and investigation guidance.
+
+Files:
+
+- `detection-rules/remmap-detection-rules.ndjson` — Kibana Security rule import file (one rule per line, plus the export summary line).
+- `detection-rules/src/*.toml` and `detection-rules/src/*.json` — individual rule sources in the Elastic detection-rules TOML layout and as JSON.
+
+### Import the detection rules
+
+1. Ship Zeek logs to Elasticsearch. Enable JSON output on the Zeek sensor that loads `remmap-zeek-ai-security`:
+
+   ```zeek
+   @load remmap-zeek-ai-security
+   redef LogAscii::use_json = T;
+   ```
+
+   Collect `notice.log`, `remmap_ai_protocol.log`, and `remmap_llm_egress.log` with Elastic Agent or Filebeat (for example the Zeek integration, or a custom log / Filestream input). Rules match both native Zeek JSON field names (`note`) and the Elastic Zeek integration field (`zeek.notice.note`).
+2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
+3. Select **Import rules** (the upload icon above the rules table).
+4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
+5. Confirm that 12 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+
+### Import the Zeek AI Security dashboard
+
+1. In Kibana, open **Stack Management -> Saved Objects**.
+2. Select **Import**, choose `dashboards/remmap-zeek-ai-security-dashboard.ndjson`, and select **Import**.
+3. If a data view with the same ID already exists, choose to overwrite or keep the existing one.
+4. Open **Dashboard** and select **[RemMap] Zeek AI and Network Security**.
+
+The dashboard uses the data view `logs-*,zeek-*,filebeat-*` with `@timestamp` as the time field, and shows the last 24 hours by default. The included saved searches are:
+
+| Panel | Query focus |
+| --- | --- |
+| AI/MCP Protocol Activity | `remmap_ai_protocol` records (`protocol` is `mcp` or `a2a`) |
+| MCP and A2A Notices | Plaintext / external MCP and A2A discovery or task notices |
+| Shadow-AI LLM Egress by Provider | `remmap_llm_egress` records with `approved: false` |
+| Shadow-AI Egress and Burst Notices | `RemMap::Shadow_AI_Egress`, `RemMap::Shadow_AI_Burst_Egress` |
+| DNS Tunneling and Unauthorized DoH Notices | DNS entropy, TXT burst, cardinality, and DoH notices |
+| Cloud IMDS and Plaintext Credential Notices | IMDSv1 / GCP / ECS metadata and plaintext API key notices |
+| BGP Peers and Plaintext SNMP/Telnet Management Notices | Control-plane and legacy management notices |
+| Cloud IAM, Kubernetes, and OSPF Changes | AWS IAM policy changes, Kubernetes RBAC objects, OSPF adjacency syslog |
+
+## Validation
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests parse every NDJSON line, check required rule fields, MITRE mappings, severity/risk ranges, unique `rule_id` values, query balance, TOML/JSON source consistency, dashboard references and panels, and build the Fleet integration zip.
+
+To regenerate the rules and dashboard from `scripts/generate_detections.py`:
+
+```bash
+python3 scripts/generate_detections.py
 ```
 
 ## Contact & License

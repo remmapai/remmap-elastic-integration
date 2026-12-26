@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PKG_DIR = ROOT / "package"
 DIST_DIR = ROOT / "dist"
 PACKAGE_NAME = "remmap_ai_security"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 def build_zip(out_dir: Path = DIST_DIR) -> Path:
