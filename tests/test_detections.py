@@ -4,10 +4,52 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # Python 3.10: minimal parser for the TOML subset emitted by generate_detections.py
+    tomllib = None
 import unittest
 import uuid
 from pathlib import Path
+
+def _parse_toml_subset(text: str) -> dict:
+    """Parse tables, arrays of tables, and JSON-compatible strings, arrays, integers, and booleans."""
+    root: dict = {}
+    current = root
+
+    def place(container: dict, keys: list, value, array_leaf: bool = False) -> dict:
+        for k in keys[:-1]:
+            nxt = container.setdefault(k, {})
+            if isinstance(nxt, list):
+                nxt = nxt[-1]
+            container = nxt
+        leaf = keys[-1]
+        if array_leaf:
+            container.setdefault(leaf, []).append({} if value is None else value)
+            return container[leaf][-1]
+        container[leaf] = value
+        return container[leaf]
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[[") and line.endswith("]]"):
+            current = place(root, line[2:-2].split("."), None, array_leaf=True)
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            current = place(root, line[1:-1].split("."), {})
+            continue
+        key, _, val = line.partition("=")
+        current[key.strip()] = json.loads(val.strip())
+    return root
+
+
+def load_toml(path: Path) -> dict:
+    if tomllib is not None:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    return _parse_toml_subset(path.read_text(encoding="utf-8"))
+
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES_NDJSON = ROOT / "detection-rules" / "remmap-detection-rules.ndjson"
@@ -155,7 +197,7 @@ class TestDetectionRules(unittest.TestCase):
         self.assertEqual(len(jsons), len(self.rules))
         by_id = {r["rule_id"]: r for r in self.rules}
         for tf in tomls:
-            doc = tomllib.loads(tf.read_text(encoding="utf-8"))
+            doc = load_toml(tf)
             rule = doc["rule"]
             self.assertIn(rule["rule_id"], by_id)
             ref = by_id[rule["rule_id"]]
