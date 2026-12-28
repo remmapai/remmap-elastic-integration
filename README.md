@@ -5,7 +5,7 @@
 Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.2.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana** at **$0**:
 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
-- **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (`remmap-skill-scan`, `remmap-ci-audit`, `remmap-mcp-scan`, `remmap-a2a-audit`, `remmap-k8s-iac-audit`) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
+- **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (the flagship [remmap](https://github.com/remmapai/remmap) CLI, which consolidates the earlier standalone scanners) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
 - **Kibana Detection Rules (new in v0.2.0):** 15 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
 - **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
@@ -29,8 +29,25 @@ elastic-package install --zip dist/remmap_ai_security-0.2.0.zip
 ### 2. Normalize RemMap & NVIDIA SkillSpector SARIF 2.1.0 to ECS NDJSON
 
 ```bash
-python3 scripts/sarif_to_ndjson.py remmap-skill-scan.sarif skillspector.sarif -o /var/log/remmap/sarif-findings.ndjson
+python3 scripts/sarif_to_ndjson.py remmap.sarif skillspector.sarif -o /var/log/remmap/sarif-findings.ndjson
 ```
+
+## Using with flagship remmap 0.14.0
+
+Flagship [remmap](https://github.com/remmapai/remmap) v0.14.0 provides 864 built-in rules across 9 modules and writes findings natively as SARIF 2.1.0, OCSF 1.3.0, Elastic Common Schema (ECS), CEF, and LEEF.
+
+```bash
+# SARIF 2.1.0 findings for scripts/sarif_to_ndjson.py
+remmap scan . --format sarif --output remmap.sarif
+
+# ECS-formatted findings
+remmap scan . --format ecs --output remmap-findings.ecs.jsonl
+
+# Local-only Elastic Agent / Filebeat configuration for remmap ECS events
+remmap siem elastic
+```
+
+remmap does not forward events over the network. Elastic Agent or Filebeat tails the local files.
 
 ## Detection Rules (v0.2.0)
 
