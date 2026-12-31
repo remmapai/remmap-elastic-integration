@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Hunting detection for ARTEX traffic_search and traffic_get tool calls, recorded as normalized agent audit events or MCP tools/call messages. CVE-2026-162817 affects ARTEX 0.4.0 before 0.7.3 and permits agents to read recorded traffic belonging to other tasks. Compare the calling task with the task that owns each returned record. A match alone does not prove cross-task disclosure. Upgrade to ARTEX 0.7.3 or later. Also matches the corresponding RemMap Zeek notice RemMap::ARTEX_Traffic_Tool_Access."
+false_positives = ["Authorized ARTEX reporting and review of traffic belonging to the same task.", "Other agents exposing tools with the same names over MCP."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: ARTEX Agent Traffic Reading"
+note = "Review the agent, associated task, source input, and recorded events. Update the affected agent to a fixed version."
+references = ["https://www.cve.org/CVERecord?id=CVE-2026-162817", "https://github.com/BaaRai/ARTEX/security-advisories/GHSA-g4mw-cg56-22h8"]
+risk_score = 47
+rule_id = "f9c98bea-c499-59b2-9928-a9dce926965b"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (?service.name == \"artex\" and (?event.action == \"traffic_search\" or ?event.action == \"traffic_get\")) or (?service.name == \"artex\" and ?event.action == \"tool_call\" and (?labels.agent_tool == \"traffic_search\" or ?labels.agent_tool == \"traffic_get\")) or (?message like \"*\\\"jsonrpc\\\"*\" and ?message like \"*\\\"tools/call\\\"*\" and ?message regex \".*\\\"(traffic_search|traffic_get)\\\".*\") or (?http.request.body.content like \"*\\\"jsonrpc\\\"*\" and ?http.request.body.content like \"*\\\"tools/call\\\"*\" and ?http.request.body.content regex \".*\\\"(traffic_search|traffic_get)\\\".*\") or ?note == \"RemMap::ARTEX_Traffic_Tool_Access\" or ?zeek.notice.note == \"RemMap::ARTEX_Traffic_Tool_Access\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1552"
+name = "Unsecured Credentials"
+reference = "https://attack.mitre.org/techniques/T1552/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"

@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects ARTEX agent access to cloud metadata services and ARTEX browser navigation or redirects to internal destinations. CVE-2026-162831 affects ARTEX 0.7.1 and 0.7.2, whose shared-browser MCP guard did not validate redirects, DNS changes, or connection destinations. Record the final connected address and redirect target. Upgrade to ARTEX 0.7.3 or later and restrict browser egress. Also matches the corresponding RemMap Zeek notice RemMap::ARTEX_Browser_Internal_Access."
+false_positives = ["Authorized ARTEX assessment of an internal browser target.", "Authorized ARTEX infrastructure access to cloud metadata."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: ARTEX Browser Access to Internal Destinations"
+note = "Review the agent, associated task, source input, and recorded events. Update the affected agent to a fixed version."
+references = ["https://www.cve.org/CVERecord?id=CVE-2026-162831", "https://github.com/BaaRai/ARTEX/security-advisories/GHSA-vqg7-qmxf-6cwv"]
+risk_score = 73
+rule_id = "03df8654-08e0-52df-ae87-23bf086ddbb3"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (?service.name == \"artex\" and (?destination.ip == \"169.254.169.254\" or ?destination.ip == \"169.254.170.2\" or ?destination.ip == \"fd00:ec2::254\")) or (?service.name == \"artex\" and (?url.domain == \"metadata.google.internal\" or ?url.domain == \"metadata.azure.internal\")) or (?service.name == \"artex\" and (?event.action == \"browser_navigation\" or ?event.action == \"browser_redirect\") and ?url.domain regex \"((10|127)[.].*|192[.]168[.].*|169[.]254[.].*|172[.](1[6-9]|2[0-9]|3[0-1])[.].*|localhost|::1|fd00:ec2::254)\") or ?note == \"RemMap::ARTEX_Browser_Internal_Access\" or ?zeek.notice.note == \"RemMap::ARTEX_Browser_Internal_Access\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1552"
+name = "Unsecured Credentials"
+reference = "https://attack.mitre.org/techniques/T1552/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"

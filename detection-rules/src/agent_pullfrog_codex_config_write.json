@@ -1,0 +1,60 @@
+{
+  "rule_id": "0756497e-644a-5659-a765-2d9d65de7dbe",
+  "name": "RemMap Agent Security: Pullfrog Codex Configuration Change",
+  "description": "Detects creation or modification of the Codex configuration attributed to pullfrog, and pullfrog agent commands that reference both .codex/config.toml and mcp_servers. CVE-2026-162880 affects pullfrog before 0.1.206, where the Codex sandbox left this configuration writable. Upgrade to 0.1.206 or later and review unexpected MCP server definitions. Also matches the corresponding RemMap Zeek notice RemMap::Pullfrog_Codex_Config_Write.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"pullfrog\" and (?event.action == \"creation\" or ?event.action == \"modification\" or ?event.action == \"file_write\") and ?file.path regex \"(.*/[.]codex/config[.]toml|[.]codex/config[.]toml)\") or (?service.name == \"pullfrog\" and ?process.command_line like \"*.codex/config.toml*\" and ?process.command_line like \"*mcp_servers*\") or ?note == \"RemMap::Pullfrog_Codex_Config_Write\" or ?zeek.notice.note == \"RemMap::Pullfrog_Codex_Config_Write\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized pullfrog startup or configuration maintenance.",
+    "Legitimate review of Codex MCP configuration by a pullfrog agent."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-162880",
+    "https://github.com/pullfrog/pullfrog/security/advisories/GHSA-23x7-9v33-xfrv"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Update the affected agent to a fixed version.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

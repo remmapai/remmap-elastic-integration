@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects creation or modification of the Codex configuration attributed to pullfrog, and pullfrog agent commands that reference both .codex/config.toml and mcp_servers. CVE-2026-162880 affects pullfrog before 0.1.206, where the Codex sandbox left this configuration writable. Upgrade to 0.1.206 or later and review unexpected MCP server definitions. Also matches the corresponding RemMap Zeek notice RemMap::Pullfrog_Codex_Config_Write."
+false_positives = ["Authorized pullfrog startup or configuration maintenance.", "Legitimate review of Codex MCP configuration by a pullfrog agent."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Pullfrog Codex Configuration Change"
+note = "Review the agent, associated task, source input, and recorded events. Update the affected agent to a fixed version."
+references = ["https://www.cve.org/CVERecord?id=CVE-2026-162880", "https://github.com/pullfrog/pullfrog/security/advisories/GHSA-23x7-9v33-xfrv"]
+risk_score = 73
+rule_id = "0756497e-644a-5659-a765-2d9d65de7dbe"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (?service.name == \"pullfrog\" and (?event.action == \"creation\" or ?event.action == \"modification\" or ?event.action == \"file_write\") and ?file.path regex \"(.*/[.]codex/config[.]toml|[.]codex/config[.]toml)\") or (?service.name == \"pullfrog\" and ?process.command_line like \"*.codex/config.toml*\" and ?process.command_line like \"*mcp_servers*\") or ?note == \"RemMap::Pullfrog_Codex_Config_Write\" or ?zeek.notice.note == \"RemMap::Pullfrog_Codex_Config_Write\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0004"
+name = "Privilege Escalation"
+reference = "https://attack.mitre.org/tactics/TA0004/"

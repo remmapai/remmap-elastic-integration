@@ -94,7 +94,7 @@ The additional ARTEX rules are investigative leads. Treat `ARTEX-Assessment/1.0`
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 28 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 31 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 
@@ -141,3 +141,21 @@ python3 scripts/generate_detections.py
 Seven agent security detections cover RemMap MCP001 (credentials), MCP032 (remote browser control), MCP033 (lethal trifecta), A2A025–A2A027 (email-to-agent pipelines), A2A028 (unverified agent identity), and A2A029 (review-only subagents). The seventh detects MCP calls to `browser_run_code_unsafe` and `shell_send`, based on CVE-2026-162819 and CVE-2026-162835 in the RemMap threat feed. Each detection also matches the corresponding `remmap-zeek-ai-security` notice.
 
 Forward RemMap ECS output to `remmap-ecs-*` or adjust each rule's index patterns. The finding rules also support the integration's `remmap_ai_security.sarif_findings` data stream. For runtime tool-call detection, store the MCP request body in `http.request.body.content` or `message`.
+
+## Agent Configuration, Traffic Isolation, and Browser Detections
+
+These detections cover pullfrog Codex configuration changes, ARTEX cross-task traffic disclosure, and ARTEX shared-browser SSRF. Review the events before taking action.
+
+| Detection | Advisory | Zeek notice |
+| --- | --- | --- |
+| Pullfrog Codex Configuration Change | [CVE-2026-162880](https://www.cve.org/CVERecord?id=CVE-2026-162880) | `RemMap::Pullfrog_Codex_Config_Write` |
+| ARTEX Agent Traffic Reading | [CVE-2026-162817](https://www.cve.org/CVERecord?id=CVE-2026-162817) | `RemMap::ARTEX_Traffic_Tool_Access` |
+| ARTEX Browser Access to Internal Destinations | [CVE-2026-162831](https://www.cve.org/CVERecord?id=CVE-2026-162831) | `RemMap::ARTEX_Browser_Internal_Access` |
+
+Forward structured agent audit logs and set `service.name` to `pullfrog` or `artex` according to the originating agent. Normalize the following events at the collector:
+
+- Pullfrog file creation or modification: set `event.action` to `creation`, `modification`, or `file_write`, and record `file.path`. Agent commands in `process.command_line` are also checked for references to both `.codex/config.toml` and `mcp_servers`.
+- ARTEX traffic tools: set `event.action` to `traffic_search` or `traffic_get`, or set `event.action` to `tool_call` and `labels.agent_tool` to the tool name. MCP calls to these tools are also covered. Traffic-tool alerts are hunting leads; compare the calling task against the owner of the returned records.
+- ARTEX internal access: record the destination in `destination.ip` or `url.domain`. For browser events, set `event.action` to `browser_navigation` or `browser_redirect` and record the final destination or redirect target host in `url.domain`.
+
+Positive and negative fixtures are in `tests/fixtures/agent_advisories.json`.
