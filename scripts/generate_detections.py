@@ -358,6 +358,85 @@ RULES.extend([{'slug': 'agent_mcp_launch_credentials',
   'preserve_query': True}])
 
 
+# Additional ARTEX agent indicators.
+RULES.extend([
+    {
+        'slug': 'aof_artex_assessment_user_agent',
+        'name': 'RemMap AOF: ARTEX Self-Declared Assessment User-Agent',
+        'description': 'Detects the opt-in ARTEX AI penetration-testing agent User-Agent ARTEX-Assessment/1.0, including an appended engagement reference. Treat this label as a claim to check, not proof of authorization. Verify the source, time, and target against the approved test schedule; never allowlist traffic based on this User-Agent alone. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.',
+        'query': 'any where (?user_agent.original regex~ ".*artex-assessment/1[.]0.*" or ?user_agent regex~ ".*artex-assessment/1[.]0.*")',
+        'language': 'eql',
+        'preserve_query': True,
+        'index': ['logs-*', 'zeek-*', 'filebeat-*'],
+        'severity': 'low',
+        'risk_score': 21,
+        'threat': [('TA0043', ['T1595'])],
+        'false_positives': ['Authorized ARTEX assessments that enabled this label; verify each event against the approved test schedule.', 'Any client can copy this self-declared User-Agent.'],
+        'investigation': 'Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.',
+        'references': ['https://threatlandscape.io/blog/artex-v0-7-3-replayable-proof-decoy-detection-defender-guide', 'https://reliaquest.com/threat-research/threat-report/why-ai-pen-testing-tool-artex-leaves-a-huntable-naming-pattern/', 'https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3'],
+    },
+    {
+        'slug': 'aof_artex_browser_user_agent',
+        'name': 'RemMap AOF: ARTEX Run Marker in Browser User-Agent',
+        'description': 'Detects an artex-i followed by digits inside an otherwise normal Mozilla browser HTTP User-Agent, for example artex-i8900. Honeypot observations associate this marker with the ARTEX AI agent; the observed artex-i8900 activity was read-only. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.',
+        'query': 'any where (?user_agent.original regex~ "mozilla/.*[^a-z0-9_-]artex-i[0-9]+(|[^a-z0-9_].*)" or ?user_agent regex~ "mozilla/.*[^a-z0-9_-]artex-i[0-9]+(|[^a-z0-9_].*)")',
+        'language': 'eql',
+        'preserve_query': True,
+        'index': ['logs-*', 'zeek-*', 'filebeat-*'],
+        'severity': 'medium',
+        'risk_score': 47,
+        'threat': [('TA0043', ['T1595'])],
+        'false_positives': ['Authorized ARTEX penetration testing.', 'Security research or detection tests that replay this User-Agent.'],
+        'investigation': 'Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.',
+        'references': ['https://jamesbrine.com.au/intel/artex/', 'https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3'],
+    },
+    {
+        'slug': 'aof_artex_docker_user_agent',
+        'name': 'RemMap AOF: ARTEX Docker API and Chained Connection User-Agent',
+        'description': 'Detects the ARTEX AI agent HTTP User-Agents artex-fc-http/1.0 and artex-chain-dial/1.0 on any destination port. Both were observed in requests to exposed Docker APIs. Requests using artex-chain-dial/1.0 also carried a second Chrome User-Agent, so retain raw headers where possible. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.',
+        'query': 'any where (?user_agent.original regex~ ".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)" or ?user_agent regex~ ".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)")',
+        'language': 'eql',
+        'preserve_query': True,
+        'index': ['logs-*', 'zeek-*', 'filebeat-*'],
+        'severity': 'high',
+        'risk_score': 65,
+        'threat': [('TA0043', ['T1595'])],
+        'false_positives': ['Authorized penetration testing or Docker security assessments.', 'Security research or detection tests that replay these User-Agents.'],
+        'investigation': 'Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.',
+        'references': ['https://jamesbrine.com.au/intel/artex/', 'https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3'],
+    },
+    {
+        'slug': 'aof_artex_docker_api_ports',
+        'name': 'RemMap AOF: ARTEX User-Agent Request to Docker API Port',
+        'description': 'Detects ARTEX AI agent User-Agents artex-fc-http/1.0 or artex-chain-dial/1.0 sent to the standard Docker API destination ports 2375 (unencrypted) or 2376 (TLS). These are the default Docker API ports; the cited observations report Docker API requests without specifying port numbers. Prioritize review because unrestricted Docker API access can lead to host compromise. Encrypted traffic must be logged after TLS termination to expose its User-Agent. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.',
+        'query': 'any where (?user_agent.original regex~ ".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)" or ?user_agent regex~ ".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)") and (?destination.port == 2375 or ?destination.port == 2376 or ?url.port == 2375 or ?url.port == 2376)',
+        'language': 'eql',
+        'preserve_query': True,
+        'index': ['logs-*', 'zeek-*', 'filebeat-*'],
+        'severity': 'critical',
+        'risk_score': 80,
+        'threat': [('TA0043', ['T1595'])],
+        'false_positives': ['Authorized penetration testing or Docker security assessments.', 'Security research or detection tests that replay these User-Agents.'],
+        'investigation': 'Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.',
+        'references': ['https://jamesbrine.com.au/intel/artex/', 'https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3'],
+    },
+    {
+        'slug': 'aof_artex_task_directory_process',
+        'name': 'RemMap AOF: ARTEX Task Working Directory in Process',
+        'description': 'Detects processes whose command line or working directory contains tasks/<number>/i<digits>, for example tasks/4/i120044. ARTEX AI workers, including in v0.7.3, use these working directories. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.',
+        'query': 'any where (?process.command_line regex~ "(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)" or ?process.working_directory regex~ "(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)")',
+        'language': 'eql',
+        'preserve_query': True,
+        'index': ['logs-*', 'filebeat-*'],
+        'severity': 'low',
+        'risk_score': 21,
+        'threat': [('TA0002', ['T1059'])],
+        'false_positives': ['Authorized ARTEX installations and assessments.', 'Unrelated applications, build systems, or task schedulers that use the same numbered directory structure.', 'Security researchers or backup tools inspecting ARTEX working directories.'],
+        'investigation': 'Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.',
+        'references': ['https://threatlandscape.io/blog/artex-v0-7-3-replayable-proof-decoy-detection-defender-guide', 'https://reliaquest.com/threat-research/threat-report/why-ai-pen-testing-tool-artex-leaves-a-huntable-naming-pattern/', 'https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3'],
+    },
+])
+
 def rule_id(slug: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://remmap.com/elastic/detection-rules/{slug}"))
 
@@ -423,7 +502,7 @@ def toml_str(s: str) -> str:
 
 
 def to_toml(rule: dict, slug: str) -> str:
-    rule_date = "2026/12/31" if slug == "aof_artex_http_user_agent" or slug.startswith("agent_") else "2026/12/25"
+    rule_date = "2026/12/31" if slug in {'aof_artex_assessment_user_agent', 'aof_artex_browser_user_agent', 'aof_artex_docker_user_agent', 'aof_artex_docker_api_ports', 'aof_artex_task_directory_process'} or slug == "aof_artex_http_user_agent" or slug.startswith("agent_") else "2026/12/25"
     lines = ["[metadata]", f'creation_date = "{rule_date}"', 'maturity = "production"', f'updated_date = "{rule_date}"', 'integration = ["zeek"]' if slug.startswith("zeek") or slug.startswith("agent_") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
     order = ["author", "description", "false_positives", "from", "index", "language", "license", "name", "note", "references", "risk_score", "rule_id", "severity", "tags", "type", "query"]
     for k in order:

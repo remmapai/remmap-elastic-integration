@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["aws", "kubernetes"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects an artex-i followed by digits inside an otherwise normal Mozilla browser HTTP User-Agent, for example artex-i8900. Honeypot observations associate this marker with the ARTEX AI agent; the observed artex-i8900 activity was read-only. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity."
+false_positives = ["Authorized ARTEX penetration testing.", "Security research or detection tests that replay this User-Agent."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap AOF: ARTEX Run Marker in Browser User-Agent"
+note = "Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action."
+references = ["https://jamesbrine.com.au/intel/artex/", "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"]
+risk_score = 47
+rule_id = "df6f8d1b-07e3-5bf0-a757-9efbe7fc9b99"
+severity = "medium"
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+type = "eql"
+query = "any where (?user_agent.original regex~ \"mozilla/.*[^a-z0-9_-]artex-i[0-9]+(|[^a-z0-9_].*)\" or ?user_agent regex~ \"mozilla/.*[^a-z0-9_-]artex-i[0-9]+(|[^a-z0-9_].*)\")"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1595"
+name = "Active Scanning"
+reference = "https://attack.mitre.org/techniques/T1595/"
+[rule.threat.tactic]
+id = "TA0043"
+name = "Reconnaissance"
+reference = "https://attack.mitre.org/tactics/TA0043/"

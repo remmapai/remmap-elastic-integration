@@ -1,0 +1,61 @@
+{
+  "rule_id": "a7df9054-b9eb-592c-85dc-3944707c8f41",
+  "name": "RemMap AOF: ARTEX Self-Declared Assessment User-Agent",
+  "description": "Detects the opt-in ARTEX AI penetration-testing agent User-Agent ARTEX-Assessment/1.0, including an appended engagement reference. Treat this label as a claim to check, not proof of authorization. Verify the source, time, and target against the approved test schedule; never allowlist traffic based on this User-Agent alone. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.",
+  "risk_score": 21,
+  "severity": "low",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?user_agent.original regex~ \".*artex-assessment/1[.]0.*\" or ?user_agent regex~ \".*artex-assessment/1[.]0.*\")",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Cloud",
+    "Kubernetes",
+    "IAM"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0043",
+        "name": "Reconnaissance",
+        "reference": "https://attack.mitre.org/tactics/TA0043/"
+      },
+      "technique": [
+        {
+          "id": "T1595",
+          "name": "Active Scanning",
+          "reference": "https://attack.mitre.org/techniques/T1595/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized ARTEX assessments that enabled this label; verify each event against the approved test schedule.",
+    "Any client can copy this self-declared User-Agent."
+  ],
+  "references": [
+    "https://threatlandscape.io/blog/artex-v0-7-3-replayable-proof-decoy-detection-defender-guide",
+    "https://reliaquest.com/threat-research/threat-report/why-ai-pen-testing-tool-artex-leaves-a-huntable-naming-pattern/",
+    "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+  ],
+  "note": "Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

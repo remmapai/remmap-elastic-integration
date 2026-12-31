@@ -66,6 +66,11 @@ remmap does not forward events over the network. Elastic Agent or Filebeat tails
 | Plaintext API Key or Token in Unencrypted HTTP | `RemMap::Cred_Plaintext_API_Key_HTTP` | high | 73 |
 | IAM Policy With Wildcard Administrator Privileges Granted | AWS CloudTrail IAM policy changes, Kubernetes audit `cluster-admin` bindings | high | 73 |
 | ARTEX, AntiFox, or ScopeWeaver HTTP User-Agent | `user_agent.original`, `user_agent` | high | 73 |
+| ARTEX Self-Declared Assessment User-Agent | `user_agent.original`, `user_agent` | low | 21 |
+| ARTEX Run Marker in Browser User-Agent | `user_agent.original`, `user_agent` | medium | 47 |
+| ARTEX Docker API and Chained Connection User-Agent | `user_agent.original`, `user_agent` | high | 65 |
+| ARTEX User-Agent Request to Docker API Port | `user_agent.original`, `user_agent` and Docker API ports | critical | 80 |
+| ARTEX Task Working Directory in Process | `process.command_line`, `process.working_directory` | low | 21 |
 
 Every rule includes MITRE ATT&CK tactic and technique metadata, severity, risk score, false-positive notes, and investigation guidance.
 
@@ -73,6 +78,8 @@ Files:
 
 - `detection-rules/remmap-detection-rules.ndjson` — Kibana Security rule import file (one rule per line, plus the export summary line).
 - `detection-rules/src/*.toml` and `detection-rules/src/*.json` — individual rule sources in the Elastic detection-rules TOML layout and as JSON.
+
+The additional ARTEX rules are investigative leads. Treat `ARTEX-Assessment/1.0` as a claim to verify against the approved test schedule, not as proof of authorization.
 
 ### Import the detection rules
 
@@ -87,7 +94,7 @@ Files:
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 23 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 28 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 

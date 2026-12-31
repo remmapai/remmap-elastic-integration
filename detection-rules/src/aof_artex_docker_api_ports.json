@@ -1,0 +1,60 @@
+{
+  "rule_id": "ba30ae8a-c57e-5be2-ac65-17baacb7906f",
+  "name": "RemMap AOF: ARTEX User-Agent Request to Docker API Port",
+  "description": "Detects ARTEX AI agent User-Agents artex-fc-http/1.0 or artex-chain-dial/1.0 sent to the standard Docker API destination ports 2375 (unencrypted) or 2376 (TLS). These are the default Docker API ports; the cited observations report Docker API requests without specifying port numbers. Prioritize review because unrestricted Docker API access can lead to host compromise. Encrypted traffic must be logged after TLS termination to expose its User-Agent. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.",
+  "risk_score": 80,
+  "severity": "critical",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?user_agent.original regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\" or ?user_agent regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\") and (?destination.port == 2375 or ?destination.port == 2376 or ?url.port == 2375 or ?url.port == 2376)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Cloud",
+    "Kubernetes",
+    "IAM"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0043",
+        "name": "Reconnaissance",
+        "reference": "https://attack.mitre.org/tactics/TA0043/"
+      },
+      "technique": [
+        {
+          "id": "T1595",
+          "name": "Active Scanning",
+          "reference": "https://attack.mitre.org/techniques/T1595/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized penetration testing or Docker security assessments.",
+    "Security research or detection tests that replay these User-Agents."
+  ],
+  "references": [
+    "https://jamesbrine.com.au/intel/artex/",
+    "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+  ],
+  "note": "Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

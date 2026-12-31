@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["aws", "kubernetes"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects ARTEX AI agent User-Agents artex-fc-http/1.0 or artex-chain-dial/1.0 sent to the standard Docker API destination ports 2375 (unencrypted) or 2376 (TLS). These are the default Docker API ports; the cited observations report Docker API requests without specifying port numbers. Prioritize review because unrestricted Docker API access can lead to host compromise. Encrypted traffic must be logged after TLS termination to expose its User-Agent. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity."
+false_positives = ["Authorized penetration testing or Docker security assessments.", "Security research or detection tests that replay these User-Agents."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap AOF: ARTEX User-Agent Request to Docker API Port"
+note = "Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action."
+references = ["https://jamesbrine.com.au/intel/artex/", "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"]
+risk_score = 80
+rule_id = "ba30ae8a-c57e-5be2-ac65-17baacb7906f"
+severity = "critical"
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+type = "eql"
+query = "any where (?user_agent.original regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\" or ?user_agent regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\") and (?destination.port == 2375 or ?destination.port == 2376 or ?url.port == 2375 or ?url.port == 2376)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1595"
+name = "Active Scanning"
+reference = "https://attack.mitre.org/techniques/T1595/"
+[rule.threat.tactic]
+id = "TA0043"
+name = "Reconnaissance"
+reference = "https://attack.mitre.org/tactics/TA0043/"

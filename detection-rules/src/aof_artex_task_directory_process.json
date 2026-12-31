@@ -1,0 +1,61 @@
+{
+  "rule_id": "eb2e36f9-1d91-5aa6-b08e-8b1eadc9714c",
+  "name": "RemMap AOF: ARTEX Task Working Directory in Process",
+  "description": "Detects processes whose command line or working directory contains tasks/<number>/i<digits>, for example tasks/4/i120044. ARTEX AI workers, including in v0.7.3, use these working directories. A match is a lead, not proof of attribution or compromise; operators can remove, change, or copy this indicator, and no match does not rule out ARTEX activity.",
+  "risk_score": 21,
+  "severity": "low",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?process.command_line regex~ \"(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)\" or ?process.working_directory regex~ \"(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)\")",
+  "index": [
+    "logs-*",
+    "filebeat-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "Cloud",
+    "Kubernetes",
+    "IAM"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized ARTEX installations and assessments.",
+    "Unrelated applications, build systems, or task schedulers that use the same numbered directory structure.",
+    "Security researchers or backup tools inspecting ARTEX working directories."
+  ],
+  "references": [
+    "https://threatlandscape.io/blog/artex-v0-7-3-replayable-proof-decoy-detection-defender-guide",
+    "https://reliaquest.com/threat-research/threat-report/why-ai-pen-testing-tool-artex-leaves-a-huntable-naming-pattern/",
+    "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+  ],
+  "note": "Verify the activity against the approved penetration-testing schedule. Review the source, destination, requested paths, and related events over the preceding and following day before taking action.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
