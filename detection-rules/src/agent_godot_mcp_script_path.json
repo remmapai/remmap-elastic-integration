@@ -1,0 +1,58 @@
+{
+  "rule_id": "026b9e2a-d3f4-5fb1-b8b5-957f1cb4f399",
+  "name": "RemMap Agent Security: Godot MCP Request Uses Path as Node Type",
+  "description": "Detects Godot MCP add_node and create_scene calls whose nodeType or rootNodeType is not a simple class identifier. CVE-2026-161559 affects godot-mcp through 0.1.1 and allows a path to instantiate an arbitrary Godot script. Upgrade to a fixed version and permit only approved class names. Also matches the corresponding RemMap Zeek notice RemMap::GodotMcpScriptPath.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"godot-mcp\" and ?event.action == \"tool_call\" and ?labels.godot_node_type regex \".*[/.:].*\") or (?message regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?message regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?message regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?message regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or (?http.request.body.content regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?http.request.body.content regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?http.request.body.content regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?http.request.body.content regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or ?note == \"RemMap::GodotMcpScriptPath\" or ?zeek.notice.note == \"RemMap::GodotMcpScriptPath\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Malformed requests from development tools that are rejected by an updated server."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-161559"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

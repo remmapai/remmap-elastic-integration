@@ -1,0 +1,58 @@
+{
+  "rule_id": "ce444588-d8aa-50f9-a2ef-2746ba512c74",
+  "name": "RemMap Agent Security: Agent Disables Approval for All Tool Calls",
+  "description": "Detects RemMap MCP041 findings. Agent application code sets a blanket permission policy that allows every tool call without user approval. Untrusted content can then influence actions that modify data or execute commands. Require approval by default and allow unattended execution only for an explicit set of read-only or otherwise trusted tools. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP041_AgentToolApprovalDisabled.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP041\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP041\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP041\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP041\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP041\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP041\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \"(claude|.*/claude) .*--permission-mode(=| )bypassPermissions( .*)?\") or ((?service.name == \"claude-agent-sdk\" or ?service.name == \"openai-agents-sdk\") and ?event.action == \"agent_configuration\" and ?labels.tool_approval == \"disabled_for_all_tools\") or ?note == \"RemMap::Agent_MCP041_AgentToolApprovalDisabled\" or ?zeek.notice.note == \"RemMap::Agent_MCP041_AgentToolApprovalDisabled\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp041"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

@@ -1,0 +1,58 @@
+{
+  "rule_id": "2d582008-210e-5468-9b68-aa4155fd5322",
+  "name": "RemMap Agent Security: Model Serving Runtime Enables Privileged Modes",
+  "description": "Detects RemMap MDL041 findings. A deployment or source configuration enables privileged vLLM runtime features: VLLM_ALLOW_RUNTIME_LORA_UPDATING, VLLM_SERVER_DEV_MODE, or VLLM_ALLOW_INSECURE_SERIALIZATION. These settings expose administrative operations, allow runtime model changes, or permit unsafe deserialization. Disable privileged serving modes in deployed environments. Load approved adapters at startup and restrict any required administrative endpoints to a trusted network. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL041_ModelServingPrivilegedRuntime.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MDL041\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MDL041\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MDL041\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MDL041\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".*VLLM_ALLOW_RUNTIME_LORA_UPDATING=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_SERVER_DEV_MODE=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_ALLOW_INSECURE_SERIALIZATION=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or ?note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\" or ?zeek.notice.note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mdl041"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

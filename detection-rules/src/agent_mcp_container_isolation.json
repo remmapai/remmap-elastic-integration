@@ -1,0 +1,58 @@
+{
+  "rule_id": "a571d2b7-7fbf-5600-bffd-5b3470731eef",
+  "name": "RemMap Agent Security: MCP Container Launched with Weakened Host Isolation",
+  "description": "Detects RemMap MCP035 findings. An MCP server launched with Docker or Podman runs as privileged or root, mounts a container runtime socket or sensitive host path, shares host network, PID, or IPC namespaces, adds dangerous capabilities, or disables seccomp or AppArmor confinement. Launch the MCP container as a non-root user without privileged mode or added capabilities. Mount only a dedicated project directory, prefer read-only mounts, never mount container runtime sockets, keep seccomp and AppArmor enabled, and use --network none or a restricted custom network. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP035_McpContainerIsolation.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP035\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP035\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP035\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP035\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP035\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP035\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP035_McpContainerIsolation\" or ?zeek.notice.note == \"RemMap::Agent_MCP035_McpContainerIsolation\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp035"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

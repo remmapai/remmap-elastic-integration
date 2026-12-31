@@ -1,0 +1,58 @@
+{
+  "rule_id": "e628a0f2-b95f-5e86-a8fc-b58e0a534de0",
+  "name": "RemMap Agent Security: LangChain Dangerous Deserialization Enabled",
+  "description": "Detects RemMap MCP039 findings. A LangChain vector-store, prompt, or model loader explicitly enables dangerous deserialization. Loading serialized agent retrieval data or saved components from an untrusted source can execute arbitrary code. Rebuild retrieval indexes from trusted source documents or use a data-only serialization format. Enable this option only for artifacts whose origin and integrity have been verified. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP039_LangchainDangerousLoading.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP039\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP039\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP039\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP039\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP039\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP039\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line like \"*langchain*\" and ?process.command_line like \"*allow_dangerous_deserialization=True*\") or ?note == \"RemMap::Agent_MCP039_LangchainDangerousLoading\" or ?zeek.notice.note == \"RemMap::Agent_MCP039_LangchainDangerousLoading\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp039"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

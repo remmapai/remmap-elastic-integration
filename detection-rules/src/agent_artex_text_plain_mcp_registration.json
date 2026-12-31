@@ -1,0 +1,58 @@
+{
+  "rule_id": "e31d7ab4-1103-5a41-a623-10c6b5002739",
+  "name": "RemMap Agent Security: ARTEX Text Plain MCP Server Registration",
+  "description": "Detects text/plain POST requests to the ARTEX /api/mcp endpoint that register a stdio MCP server. CVE-2026-147689 affects ARTEX before 0.7.0 and allows cross-site request forgery that registers and runs such a server. Upgrade to a fixed release and review newly registered MCP servers. Also matches the corresponding RemMap Zeek notice RemMap::ArtexTextPlainMcpRegistration.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"artex\" and ?event.action == \"http_request\" and ?url.path == \"/api/mcp\" and ?http.request.method == \"POST\" and ?http.request.mime_type == \"text/plain\") or ?note == \"RemMap::ArtexTextPlainMcpRegistration\" or ?zeek.notice.note == \"RemMap::ArtexTextPlainMcpRegistration\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reference": "https://attack.mitre.org/techniques/T1190/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized legacy ARTEX MCP registration using text/plain requests."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-147689"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

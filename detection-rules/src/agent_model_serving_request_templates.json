@@ -1,0 +1,58 @@
+{
+  "rule_id": "4e9a7c07-ed06-54d8-b29f-892f20c77b59",
+  "name": "RemMap Agent Security: Model Serving Accepts Caller-Supplied Chat Templates",
+  "description": "Detects RemMap MDL042 findings. A vLLM serving configuration trusts chat templates supplied in requests. Callers can replace the server-controlled conversation template and alter the structure of messages sent to the model. Disable trust for request-supplied chat templates and use a fixed, reviewed chat template on the model server. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL042_ModelServingRequestTemplates.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MDL042\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MDL042\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MDL042\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MDL042\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MDL042\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MDL042\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".* --trust[-_]request[-_]chat[-_]template(=(true|True|1))?( .*)?\") or ?note == \"RemMap::Agent_MDL042_ModelServingRequestTemplates\" or ?zeek.notice.note == \"RemMap::Agent_MDL042_ModelServingRequestTemplates\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reference": "https://attack.mitre.org/techniques/T1190/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mdl042"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

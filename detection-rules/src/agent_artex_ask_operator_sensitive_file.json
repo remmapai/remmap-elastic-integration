@@ -1,0 +1,58 @@
+{
+  "rule_id": "3482ec52-88db-56f7-b616-dd4b9df14fb4",
+  "name": "RemMap Agent Security: ARTEX Ask Operator Requests Sensitive File",
+  "description": "Detects ARTEX ask_operator audit events requesting process environment files or JWT signing keys. CVE-2026-162806 affects ARTEX from 0.7.0 before 0.7.2 and allows a compromised worker to use a symlink and ask_operator to copy sensitive files. Upgrade to 0.7.2 or later and review exposed credentials. Also matches the corresponding RemMap Zeek notice RemMap::ArtexAskOperatorSensitiveFile.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"artex\" and ?event.action == \"ask_operator\" and ?file.path regex \"(.*/)?(proc/([0-9]+|self)/environ|jwt[.]key)|/proc/([0-9]+|self)/environ\") or ?note == \"RemMap::ArtexAskOperatorSensitiveFile\" or ?zeek.notice.note == \"RemMap::ArtexAskOperatorSensitiveFile\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Recorded sensitive-file requests that were denied by a fixed ARTEX server."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-162806"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

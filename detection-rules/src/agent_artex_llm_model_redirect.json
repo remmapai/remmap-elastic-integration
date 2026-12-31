@@ -1,0 +1,58 @@
+{
+  "rule_id": "0959e3d5-987b-5ef4-bab2-b9a8232d8c85",
+  "name": "RemMap Agent Security: ARTEX LLM Model Request Redirected",
+  "description": "Detects cross-origin redirects recorded for ARTEX LLM model-list requests. CVE-2026-162840 affects ARTEX before 0.7.3, where a redirect from an LLM provider could forward a stored Anthropic API key to another host. Upgrade to ARTEX 0.7.3 or later and rotate keys that may have been exposed. Also matches the corresponding RemMap Zeek notice RemMap::ArtexLlmModelRedirect.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"artex\" and ?event.action == \"llm_redirect\" and ?labels.redirect_scope == \"cross_origin\") or ?note == \"RemMap::ArtexLlmModelRedirect\" or ?zeek.notice.note == \"RemMap::ArtexLlmModelRedirect\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Legacy ARTEX test with an explicitly trusted redirect destination."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-162840"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

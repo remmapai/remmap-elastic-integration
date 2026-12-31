@@ -1,0 +1,58 @@
+{
+  "rule_id": "a08e9b21-1c5e-51e6-8d7b-3189c11b0b6b",
+  "name": "RemMap Agent Security: LangGraph Checkpoint Serializer Enables Unrestricted Deserialization",
+  "description": "Detects RemMap MCP040 findings. A LangGraph JsonPlusSerializer explicitly enables pickle fallback or unrestricted JSON module loading. Restoring modified agent checkpoints can execute code or instantiate unsafe objects. Disable pickle fallback and restrict deserialized checkpoint types to an explicit allowlist. Restore checkpoints only from trusted storage with verified integrity. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP040_LanggraphCheckpointDeserialization.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP040\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP040\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP040\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP040\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP040\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP040\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".*JsonPlusSerializer.*pickle_fallback=True.*\") or (?process.command_line regex \".*JsonPlusSerializer.*allowed_json_modules=True.*\") or (?service.name == \"langgraph\" and ?event.action == \"checkpoint_configuration\" and (?labels.checkpoint_policy == \"pickle_fallback\" or ?labels.checkpoint_policy == \"unrestricted_json_modules\")) or ?note == \"RemMap::Agent_MCP040_LanggraphCheckpointDeserialization\" or ?zeek.notice.note == \"RemMap::Agent_MCP040_LanggraphCheckpointDeserialization\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp040"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

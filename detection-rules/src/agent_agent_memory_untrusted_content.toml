@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap MCP038 findings. An agent writes content fetched from the web or returned by an external tool directly into persistent memory without validation or an untrusted-content designation. Stored instructions can affect subsequent agent sessions. Validate external content before persisting it, retain its provenance, and mark it as untrusted or quarantine it. Never treat retrieved web or tool content as trusted instructions. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP038_AgentMemoryUntrustedContent."
+false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Untrusted External Content Stored in Agent Memory"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-mcp038"]
+risk_score = 47
+rule_id = "e7066eea-6979-553c-ad1f-e364f9eceea9"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where ((?rule_id == \"MCP038\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP038\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP038\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP038\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP038\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP038\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP038_AgentMemoryUntrustedContent\" or ?zeek.notice.note == \"RemMap::Agent_MCP038_AgentMemoryUntrustedContent\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1195"
+name = "Supply Chain Compromise"
+reference = "https://attack.mitre.org/techniques/T1195/"
+[[rule.threat.technique.subtechnique]]
+id = "T1195.002"
+name = "Compromise Software Supply Chain"
+reference = "https://attack.mitre.org/techniques/T1195/002/"
+[rule.threat.tactic]
+id = "TA0003"
+name = "Persistence"
+reference = "https://attack.mitre.org/tactics/TA0003/"

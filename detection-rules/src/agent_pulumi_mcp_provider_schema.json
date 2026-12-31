@@ -1,0 +1,59 @@
+{
+  "rule_id": "f9822f99-453a-5fa0-bce0-90d1cc43334e",
+  "name": "RemMap Agent Security: Pulumi MCP Server Loads Provider Schema",
+  "description": "Detects Pulumi MCP Server requests that run pulumi package get-schema. CVE-2026-82515 affects Pulumi MCP Server 0.1.6 before 0.3.0: its HTTP transport could start sessions without authentication and fetch and execute a caller-selected provider. CVE-2026-82516 also affects registry tools before 0.3.0 through argument injection. Upgrade to 0.3.0 or later and restrict HTTP access. Also matches the corresponding RemMap Zeek notice RemMap::PulumiMcpProviderSchema.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"pulumi-mcp-server\" and (?event.action == \"process_start\" or ?event.action == \"tool_call\") and ?process.command_line like \"*package get-schema*\") or (?labels.parent_service == \"pulumi-mcp-server\" and ?process.command_line regex \"pulumi package get-schema .*\") or ?note == \"RemMap::PulumiMcpProviderSchema\" or ?zeek.notice.note == \"RemMap::PulumiMcpProviderSchema\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized provider schema lookup during infrastructure development."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-82515",
+    "https://www.cve.org/CVERecord?id=CVE-2026-82516"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

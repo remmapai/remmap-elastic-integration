@@ -1,0 +1,58 @@
+{
+  "rule_id": "18f40162-00b5-53f9-bd29-f16e69f667a9",
+  "name": "RemMap Agent Security: Gmail MCP Attachment Filename Traversal",
+  "description": "Detects Gmail MCP download_attachment audit events in which the attachment filename contains a parent-directory component or an absolute path. CVE-2026-161558 affects Gmail-MCP-Server 1.1.10 through 1.1.11 and can write attachments outside the intended save directory. Upgrade the server and save attachments under sanitized basenames. Also matches the corresponding RemMap Zeek notice RemMap::GmailMcpAttachmentTraversal.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?service.name == \"gmail-mcp-server\" and ?event.action == \"download_attachment\" and ?file.name regex \".*[/\\\\\\\\].*\") or ?note == \"RemMap::GmailMcpAttachmentTraversal\" or ?zeek.notice.note == \"RemMap::GmailMcpAttachmentTraversal\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Blocked traversal attempts recorded before the file was rejected."
+  ],
+  "references": [
+    "https://www.cve.org/CVERecord?id=CVE-2026-161558"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

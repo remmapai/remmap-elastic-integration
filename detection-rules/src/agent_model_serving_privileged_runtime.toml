@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap MDL041 findings. A deployment or source configuration enables privileged vLLM runtime features: VLLM_ALLOW_RUNTIME_LORA_UPDATING, VLLM_SERVER_DEV_MODE, or VLLM_ALLOW_INSECURE_SERIALIZATION. These settings expose administrative operations, allow runtime model changes, or permit unsafe deserialization. Disable privileged serving modes in deployed environments. Load approved adapters at startup and restrict any required administrative endpoints to a trusted network. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL041_ModelServingPrivilegedRuntime."
+false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Model Serving Runtime Enables Privileged Modes"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-mdl041"]
+risk_score = 73
+rule_id = "2d582008-210e-5468-9b68-aa4155fd5322"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where ((?rule_id == \"MDL041\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MDL041\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MDL041\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MDL041\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".*VLLM_ALLOW_RUNTIME_LORA_UPDATING=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_SERVER_DEV_MODE=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_ALLOW_INSECURE_SERIALIZATION=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or ?note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\" or ?zeek.notice.note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0004"
+name = "Privilege Escalation"
+reference = "https://attack.mitre.org/tactics/TA0004/"

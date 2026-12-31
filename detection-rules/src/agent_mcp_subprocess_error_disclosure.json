@@ -1,0 +1,58 @@
+{
+  "rule_id": "f5170482-a5c5-5254-8d44-e6f663292fe2",
+  "name": "RemMap Agent Security: MCP Server Returns Raw Subprocess Errors",
+  "description": "Detects RemMap MCP036 findings. An MCP server returns raw subprocess stderr or raw Git command errors to the model. Diagnostic output can disclose credentials embedded in remote URLs or other sensitive command data. Return a generic error to the model, or redact credentials and URLs from subprocess diagnostics before returning them. Keep detailed diagnostics in protected local logs. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP036_McpSubprocessErrorDisclosure.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP036\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP036\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP036\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP036\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP036\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP036\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP036_McpSubprocessErrorDisclosure\" or ?zeek.notice.note == \"RemMap::Agent_MCP036_McpSubprocessErrorDisclosure\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp036"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

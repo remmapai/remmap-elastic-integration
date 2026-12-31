@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects Godot MCP add_node and create_scene calls whose nodeType or rootNodeType is not a simple class identifier. CVE-2026-161559 affects godot-mcp through 0.1.1 and allows a path to instantiate an arbitrary Godot script. Upgrade to a fixed version and permit only approved class names. Also matches the corresponding RemMap Zeek notice RemMap::GodotMcpScriptPath."
+false_positives = ["Malformed requests from development tools that are rejected by an updated server."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Godot MCP Request Uses Path as Node Type"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://www.cve.org/CVERecord?id=CVE-2026-161559"]
+risk_score = 73
+rule_id = "026b9e2a-d3f4-5fb1-b8b5-957f1cb4f399"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (?service.name == \"godot-mcp\" and ?event.action == \"tool_call\" and ?labels.godot_node_type regex \".*[/.:].*\") or (?message regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?message regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?message regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?message regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or (?http.request.body.content regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?http.request.body.content regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?http.request.body.content regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?http.request.body.content regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or ?note == \"RemMap::GodotMcpScriptPath\" or ?zeek.notice.note == \"RemMap::GodotMcpScriptPath\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"
