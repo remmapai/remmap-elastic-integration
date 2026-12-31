@@ -137,7 +137,7 @@ class TestDetectionRules(unittest.TestCase):
 
     def test_rule_count_and_export_summary(self) -> None:
         self.assertGreaterEqual(len(self.rules), 10)
-        self.assertLessEqual(len(self.rules), 15)
+        self.assertLessEqual(len(self.rules), 16)
         self.assertEqual(len(self.objects), len(self.rules) + 1)
         self.assertEqual(self.summary.get("exported_rules_count"), len(self.rules))
         self.assertEqual(self.summary.get("missing_rules_count"), 0)
@@ -261,6 +261,38 @@ class TestDashboard(unittest.TestCase):
             self.assertIn(notice, blob, f"dashboard does not cover {notice}")
         for needle in ("protocol:", "provider:", "aws.cloudtrail", "kubernetes.audit", "OSPF"):
             self.assertIn(needle, blob)
+
+
+class TestArtexUserAgent(unittest.TestCase):
+    def test_user_agent_detection(self):
+        import fnmatch
+
+        rule = json.loads((SRC_DIR / "aof_artex_http_user_agent.json").read_text(encoding="utf-8"))
+        self.assertEqual(rule["severity"], "high")
+        self.assertEqual(rule["language"], "eql")
+        self.assertEqual(rule["type"], "eql")
+        self.assertEqual(rule["references"], ["https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/", "https://www.fortiguard.com/outbreak-alert/artex", "https://stopartex.com"])
+        clause_re = r"([\w.]+) like~ \(([^)]*)\)"
+        clauses = re.findall(clause_re, rule["query"])
+        self.assertEqual([c[0] for c in clauses], ["user_agent.original", "user_agent"])
+        rebuilt = "any where " + " or ".join(f"{field} like~ ({values})" for field, values in clauses)
+        self.assertEqual(rule["query"], rebuilt)
+
+        def matches(event):
+            for field, values in clauses:
+                for pattern in json.loads("[" + values + "]"):
+                    if field in event and fnmatch.fnmatchcase(event[field].lower(), pattern.lower()):
+                        return True
+            return False
+
+        for field in ("user_agent.original", "user_agent"):
+            for value in ["artex-enrich/1.0", "ARTEX-ENRICH/1.0", "Mozilla/5.0 (compatible; ARTEX-ENRICH/1.0)", "artex-agent", "ARTEX-AGENT", "Mozilla/5.0 (compatible; ARTEX-AGENT)", "artex/1.0", "ARTEX/1.0", "Mozilla/5.0 (compatible; ARTEX/1.0)", "artx/1.0", "ARTX/1.0", "Mozilla/5.0 (compatible; ARTX/1.0)", "antifox", "ANTIFOX", "Mozilla/5.0 (compatible; ANTIFOX)", "scopeweaver", "SCOPEWEAVER", "Mozilla/5.0 (compatible; SCOPEWEAVER)", "AntiFox/1.0", "ANTIFOX/1.0", "Mozilla/5.0 (compatible; aNTIfOX/1.0)", "ScopeWeaver/2.0", "SCOPEWEAVER/2.0", "Mozilla/5.0 (compatible; sCOPEwEAVER/2.0)"]:
+                with self.subTest(field=field, value=value):
+                    self.assertTrue(matches({field: value}))
+            for value in ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "curl/8.5.0", "Artex ceiling coating guide", "artex/1x0", "artx/2.0", "Go-http-client/1.1", ""]:
+                with self.subTest(field=field, value=value):
+                    event = {field: value, "url.path": "/artex/ceiling-coating", "message": "artex-enrich/1.0 antifox scopeweaver"}
+                    self.assertFalse(matches(event))
 
 
 class TestPublicHygiene(unittest.TestCase):

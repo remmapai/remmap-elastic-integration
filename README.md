@@ -7,7 +7,7 @@ Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.2.0)** 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
 - **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (the flagship [remmap](https://github.com/remmapai/remmap) CLI, which consolidates the earlier standalone scanners) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
-- **Kibana Detection Rules (new in v0.2.0):** 15 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
+- **Kibana Detection Rules (new in v0.2.0):** 16 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
 - **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
 
 ## Quick Start
@@ -65,6 +65,7 @@ remmap does not forward events over the network. Elastic Agent or Filebeat tails
 | Cloud Instance Metadata Credential Access (IMDSv1, GCP, ECS) | `RemMap::Cloud_IMDSv1_Credential_Access` | high | 73 |
 | Plaintext API Key or Token in Unencrypted HTTP | `RemMap::Cred_Plaintext_API_Key_HTTP` | high | 73 |
 | IAM Policy With Wildcard Administrator Privileges Granted | AWS CloudTrail IAM policy changes, Kubernetes audit `cluster-admin` bindings | high | 73 |
+| ARTEX, AntiFox, or ScopeWeaver HTTP User-Agent | `user_agent.original`, `user_agent` | high | 73 |
 
 Every rule includes MITRE ATT&CK tactic and technique metadata, severity, risk score, false-positive notes, and investigation guidance.
 
@@ -86,7 +87,7 @@ Files:
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 12 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 16 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 

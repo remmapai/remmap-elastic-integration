@@ -184,7 +184,7 @@ RULES = [
     dict(
         slug="aof_multi_tool_http_family_burst",
         name="RemMap AOF: Multi-Tool HTTP Burst or Agentic Offensive Framework Artifact",
-        description="Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike.",
+        description="Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike. This burst signal also helps identify ARTEX when newer versions or changed configurations omit its default User-Agents.",
         query=notice_query("RemMap::AOF_Tool_Family_Burst", "RemMap::AOF_Framework_Artifact") + ' or user_agent.original: (*ARTEX_UA* or *HexStrike* or *CyberStrikeAI* or *PentAGI* or *Strix-Agent*)',
         index=["logs-*", "zeek-*", "filebeat-*"],
         severity="high", risk_score=73,
@@ -213,6 +213,24 @@ RULES = [
         threat=[("TA0006", ["T1552.001", "T1552.005"]), ("TA0001", ["T1195.002"])],
         false_positives=["Security auditing workflows explicitly testing secret-redaction controls or organizations using grw* as an internal runner prefix."],
         investigation="Immediately revoke exposed GitHub, cloud, and LLM API secrets, remove unauthorized self-hosted runners and workflow commits, and inspect recent workflow run artifacts.",
+    ),
+    dict(
+        slug="aof_artex_http_user_agent",
+        name="RemMap AOF: ARTEX, AntiFox, or ScopeWeaver HTTP User-Agent",
+        description="Detects default HTTP User-Agent strings of the ARTEX agentic offensive framework (artex-enrich/1.0, artex-agent, artex/1.0, artx/1.0) and the names used in web requests by its forks AntiFox and ScopeWeaver. Matching is case-insensitive and limited to the User-Agent field. Microsoft and FortiGuard Labs describe ARTEX as chaining reconnaissance, credential attacks, and web application exploitation; some newer versions no longer send these User-Agents and operators can change them, so the absence of a match does not rule out ARTEX activity. Also review fast bursts of varied requests from a single source.",
+        query="any where user_agent.original like~ (\"*artex-enrich/1.0*\", \"*artex-agent*\", \"*artex/1.0*\", \"*artx/1.0*\", \"*antifox*\", \"*scopeweaver*\") or user_agent like~ (\"*artex-enrich/1.0*\", \"*artex-agent*\", \"*artex/1.0*\", \"*artx/1.0*\", \"*antifox*\", \"*scopeweaver*\")",
+        language="eql",
+        preserve_query=True,
+        index=["logs-*", "zeek-*", "filebeat-*"],
+        severity="high", risk_score=73,
+        threat=[("TA0043", ["T1595"])],
+        false_positives=["Authorized penetration testing or adversary emulation using default ARTEX, AntiFox, or ScopeWeaver User-Agents"],
+        investigation="Review the source IP, requested paths, and response codes. Correlate with rapid bursts of varied requests and repeated failed sign-ins across multiple accounts from the same source.",
+        references=[
+        "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/",
+        "https://www.fortiguard.com/outbreak-alert/artex",
+        "https://stopartex.com"
+],
     ),
 ]
 
@@ -245,7 +263,7 @@ def threat_json(threat):
 def build_rule(r: dict) -> dict:
     lang = r.get("language", "kuery")
     query = r["query"]
-    if lang == "eql":
+    if lang == "eql" and not r.get("preserve_query", False):
         query = "any where " + " or ".join(
             f'{f} == "{n}"' for n in ["RemMap::Shadow_AI_Burst_Egress"] for f in ("note", "zeek.notice.note")
         )
@@ -267,7 +285,7 @@ def build_rule(r: dict) -> dict:
         "tags": ["RemMap", "Zeek", "Network", "AI Security"] if r["slug"].startswith("zeek") else ["RemMap", "Cloud", "Kubernetes", "IAM"],
         "threat": threat_json(r["threat"]),
         "false_positives": r["false_positives"],
-        "references": ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"],
+        "references": r.get("references", ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]),
         "note": r["investigation"],
         "author": ["RemMap"],
         "license": "MIT",
@@ -282,7 +300,8 @@ def toml_str(s: str) -> str:
 
 
 def to_toml(rule: dict, slug: str) -> str:
-    lines = ["[metadata]", 'creation_date = "2026/12/25"', 'maturity = "production"', 'updated_date = "2026/12/25"', 'integration = ["zeek"]' if slug.startswith("zeek") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
+    rule_date = "2026/12/31" if slug == "aof_artex_http_user_agent" else "2026/12/25"
+    lines = ["[metadata]", f'creation_date = "{rule_date}"', 'maturity = "production"', f'updated_date = "{rule_date}"', 'integration = ["zeek"]' if slug.startswith("zeek") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
     order = ["author", "description", "false_positives", "from", "index", "language", "license", "name", "note", "references", "risk_score", "rule_id", "severity", "tags", "type", "query"]
     for k in order:
         v = rule[k]

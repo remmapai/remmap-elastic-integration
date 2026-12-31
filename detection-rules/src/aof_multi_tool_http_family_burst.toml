@@ -6,7 +6,7 @@ integration = ["aws", "kubernetes"]
 
 [rule]
 author = ["RemMap"]
-description = "Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike."
+description = "Detects durable Agentic Offensive Framework (ARTEX, CyberStrikeAI, PentAGI, HexStrike AI, Strix, Cairn) behavioral tempo where a single source cycles rapidly through multiple HTTP User-Agent tool families, or sends explicit AOF framework markers such as ARTEX_UA or HexStrike. This burst signal also helps identify ARTEX when newer versions or changed configurations omit its default User-Agents."
 false_positives = ["Authorized penetration testing hosts not yet added to RemMap::allowed_aof_scanners."]
 from = "now-6m"
 index = ["logs-*", "zeek-*", "filebeat-*"]
