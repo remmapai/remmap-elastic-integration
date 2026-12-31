@@ -144,7 +144,7 @@ class TestDetectionRules(unittest.TestCase):
 
     def test_rule_count_and_export_summary(self) -> None:
         self.assertGreaterEqual(len(self.rules), 10)
-        self.assertLessEqual(len(self.rules), 51)
+        self.assertLessEqual(len(self.rules), 55)
         self.assertEqual(len(self.objects), len(self.rules) + 1)
         self.assertEqual(self.summary.get("exported_rules_count"), len(self.rules))
         self.assertEqual(self.summary.get("missing_rules_count"), 0)
@@ -173,7 +173,12 @@ class TestDetectionRules(unittest.TestCase):
 
     def test_mitre_attack_metadata(self) -> None:
         for rule in self.rules:
-            self.assertTrue(rule["threat"], f"{rule['name']} has no MITRE mapping")
+            if rule["name"] == "RemMap Agent Security: vLLM Starts with Automatic Prefix Caching Disabled":
+                self.assertEqual(rule["threat"], [])
+                self.assertEqual(rule["severity"], "low")
+                self.assertIn("optimization", rule["description"].lower())
+            else:
+                self.assertTrue(rule["threat"], f"{rule['name']} has no MITRE mapping")
             for th in rule["threat"]:
                 self.assertEqual(th["framework"], "MITRE ATT&CK")
                 self.assertRegex(th["tactic"]["id"], r"^TA\d{4}$")

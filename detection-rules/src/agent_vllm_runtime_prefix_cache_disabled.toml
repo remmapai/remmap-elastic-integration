@@ -1,0 +1,24 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Low-severity optimization event for a vLLM server process started with automatic prefix caching explicitly disabled. Requests sharing prompt prefixes repeat computation when this cache is disabled. Enable prefix caching for shared-prefix workloads unless it was disabled intentionally for benchmarking, determinism, or cache isolation. (OPT028.) Also matches the corresponding RemMap Zeek notice RemMap::VllmRuntimePrefixCacheDisabled."
+false_positives = ["Intentional benchmarking, deterministic testing, or isolation between tenants."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: vLLM Starts with Automatic Prefix Caching Disabled"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-opt028", "https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/"]
+risk_score = 21
+rule_id = "099f5be8-c6a5-5c6a-81df-d257e4cefa28"
+severity = "low"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where ((?event.action == \"process_creation\" or ?event.action == \"process_start\") and ?process.command_line regex \"(([^ ]*/)?vllm([.]exe)? serve|([^ ]*/)?python(3([.][0-9]{1,2})?)? -m vllm[.]entrypoints[.]openai[.]api_server|docker run( [^ ]+)* (docker[.]io/)?vllm/vllm-openai([:][^ ]+|@sha256:[0-9a-f]+)?)( .*)?\" and ?process.command_line regex \"(.* )--no[-_]enable[-_]prefix[-_]caching(=(true|True|1))?( .*)?\") or ?note == \"RemMap::VllmRuntimePrefixCacheDisabled\" or ?zeek.notice.note == \"RemMap::VllmRuntimePrefixCacheDisabled\""
+threat = []

@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects LiteLLM gateway warnings issued when the authentication database is unavailable and the gateway grants an unverified caller a fallback INTERNAL_USER token. Restore database connectivity, review requests served during the outage, and set general_settings.allow_requests_on_db_unavailable to false. (GWY007.) Also matches the corresponding RemMap Zeek notice RemMap::LitellmRuntimeAuthFailOpen."
+false_positives = ["Gateway intentionally configured to fail open inside a private network with separate access controls."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: LiteLLM Allows Unverified Requests During Database Outage"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-gwy007", "https://github.com/BerriAI/litellm/blob/main/litellm/proxy/auth/auth_exception_handler.py", "https://docs.litellm.ai/docs/proxy/config_settings"]
+risk_score = 73
+rule_id = "48017aa1-fc39-5977-9553-1a7c319d9cb0"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (?message regex \".*Auth: DB unavailable [^\\\"]*fallback token [(]allow_requests_on_db_unavailable=True[)].*\") or ?note == \"RemMap::LitellmRuntimeAuthFailOpen\" or ?zeek.notice.note == \"RemMap::LitellmRuntimeAuthFailOpen\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

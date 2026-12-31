@@ -1,0 +1,59 @@
+{
+  "rule_id": "53730a19-ae34-5edb-99da-5a23808053ba",
+  "name": "RemMap Agent Security: Ollama Starts with Universal Browser Origin Access",
+  "description": "Detects Ollama startup configuration logs in which OLLAMA_ORIGINS contains a universal wildcard, allowing arbitrary websites to read responses from the Ollama API. Browser-extension-specific origins and wildcards limited to a port do not match. Restrict OLLAMA_ORIGINS to trusted origins or remove the setting to restore defaults. (MDL043.) Also matches the corresponding RemMap Zeek notice RemMap::OllamaRuntimeWildcardOrigins.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?message regex \".*server config.*\" and ?message regex \".*OLLAMA_ORIGINS[^A-Za-z0-9 ]{0,8}\\\\[([A-Za-z0-9:/._*%+@~-]+ )*((https?://[*]([:][*])?)|[*])( |[^A-Za-z0-9:/._*%+@~-]).*\") or ?note == \"RemMap::OllamaRuntimeWildcardOrigins\" or ?zeek.notice.note == \"RemMap::OllamaRuntimeWildcardOrigins\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reference": "https://attack.mitre.org/techniques/T1190/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Explicitly approved public model server that intentionally permits browser requests from every origin."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mdl043",
+    "https://docs.ollama.com/faq"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

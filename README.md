@@ -94,7 +94,7 @@ The additional ARTEX rules are investigative leads. Treat `ARTEX-Assessment/1.0`
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 51 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 55 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 
@@ -211,3 +211,20 @@ For runtime environment transmission, record an event with `service.type` set to
 For ARTEX resource names, normalize HTTP requests with `event.action` = `http_request` and `url.path`; file events with `event.action` = `file_creation` or `file_modification` and `file.path`; and account events with `event.action` = `account_creation` or `authentication` and `user.name`. Review these alerts together with surrounding activity.
 
 Examples are in `tests/fixtures/mcp_startup_artex.json`.
+
+## Agent Execution, Gateway Authentication, and Model Serving
+
+| Detection | Source | Zeek notice |
+| --- | --- | --- |
+| Agent Framework Runs Generated Code Without Isolation | [A2A030](https://remmap.com/tools#rule-a2a030) | `RemMap::FrameworkLocalCodeExecution` |
+| LiteLLM Allows Unverified Requests During Database Outage | [GWY007](https://remmap.com/tools#rule-gwy007) | `RemMap::LitellmRuntimeAuthFailOpen` |
+| Ollama Starts with Universal Browser Origin Access | [MDL043](https://remmap.com/tools#rule-mdl043) | `RemMap::OllamaRuntimeWildcardOrigins` |
+| vLLM Starts with Automatic Prefix Caching Disabled | [OPT028](https://remmap.com/tools#rule-opt028) | `RemMap::VllmRuntimePrefixCacheDisabled` |
+
+Normalize process creation events with `event.action` set to `process_creation` or `process_start` and record the command in `process.command_line`. For AutoGen scripts, set `labels.parent_service` to `ai-agent` only for processes started directly by an AI agent outside its sandbox. For LangChain, emit `event.action` = `tool_invocation` with `service.type` = `ai-agent` and the tool name in `labels.tool_name`. Restrict access to process command logs and remove secret values and generated program content before forwarding them.
+
+For Sigma, Splunk, and Elastic, store AutoGen warnings, LiteLLM authentication warnings, and Ollama startup configuration lines in `message`. For Wazuh and Zeek, forward those lines as plain text or as a JSON object containing `message`. Collect service logs directly from the corresponding services rather than from user prompts or request bodies.
+
+The vLLM prefix caching event is a low-severity optimization signal, not a security incident.
+
+Examples are in `tests/fixtures/serving_runtime.json`.

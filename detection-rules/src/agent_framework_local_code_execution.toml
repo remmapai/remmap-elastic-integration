@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects agent frameworks running model-generated code without a separate executor, through the Google ADK UnsafeLocalCodeExecutor child interpreter, the AutoGen LocalCommandLineCodeExecutor warning and host scripts attributed to AI agents, or LangChain Python_REPL tool invocations. Use a container or hosted sandbox with restricted filesystem, network, and credential access. (A2A030.) Also matches the corresponding RemMap Zeek notice RemMap::FrameworkLocalCodeExecution."
+false_positives = ["Approved isolated development or container environment where the agent has no access to host resources or credentials."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Framework Runs Generated Code Without Isolation"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-a2a030", "https://github.com/google/adk-python/blob/main/src/google/adk/code_executors/unsafe_local_code_executor.py", "https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/components/command-line-code-executors.html"]
+risk_score = 47
+rule_id = "bb87f3e7-551d-5dfb-a130-3e488af1ca16"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where ((?event.action == \"process_creation\" or ?event.action == \"process_start\") and ?process.command_line regex \"(([^ ]*[/])?python(3([.][0-9]{1,2})?)?([.]exe)?) -c[^\\\"]*_run_name = sys[.]argv[^ ]*[^\\\"]*\" and ?process.command_line regex \"[^\\\"]*_source = sys[.]stdin[.]buffer[.]read[(][)][.]decode[(]'utf-8'[)][^\\\"]*\") or ((?event.action == \"process_creation\" or ?event.action == \"process_start\") and ?labels.parent_service == \"ai-agent\" and ?process.command_line regex \"(([^ ]*[/])?python(3([.][0-9]{1,2})?)?([.]exe)?) ([^ ]*[/])?tmp_code_[0-9a-f]{64}([.]py|[.]sh|[.]bash)\") or (?service.type == \"ai-agent\" and ?event.action == \"tool_invocation\" and (?labels.tool_name == \"Python_REPL\" or ?labels.tool_name == \"python_repl_ast\")) or (?message regex \".*Using LocalCommandLineCodeExecutor may execute code on the local machine which can be unsafe[.].*\") or ?note == \"RemMap::FrameworkLocalCodeExecution\" or ?zeek.notice.note == \"RemMap::FrameworkLocalCodeExecution\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"
