@@ -22,7 +22,7 @@ class TestElasticIntegration(unittest.TestCase):
         for req in [
             "format_version: 3.0.3",
             "name: remmap_ai_security",
-            "version: 0.2.1",
+            "version: 0.3.0",
             "email: contact@remmap.com",
             "https://remmap.com/threats.json",
             "threat_feed",
@@ -77,8 +77,8 @@ class TestElasticIntegration(unittest.TestCase):
             self.assertTrue(out.is_file())
             with zipfile.ZipFile(out, "r") as zf:
                 names = zf.namelist()
-                self.assertIn("remmap_ai_security-0.2.1/manifest.yml", names)
-                self.assertIn("remmap_ai_security-0.2.1/kibana/dashboard/remmap-ai-security-overview.json", names)
+                self.assertIn("remmap_ai_security-0.3.0/manifest.yml", names)
+                self.assertIn("remmap_ai_security-0.3.0/kibana/dashboard/remmap-ai-security-overview.json", names)
                 for n in names:
                     self.assertFalse(any(part.startswith(".") for part in n.split("/")), f"Hidden file in zip: {n}")
 

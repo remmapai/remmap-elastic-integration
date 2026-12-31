@@ -2,19 +2,19 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.2.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana** at **$0**:
+Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.3.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana**:
 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
 - **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (the flagship [remmap](https://github.com/remmapai/remmap) CLI, which consolidates the earlier standalone scanners) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
-- **Kibana Detection Rules (new in v0.2.0):** 16 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
+- **Kibana Detection Rules (new in v0.2.0):** 47 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
 - **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
 
 ## Quick Start
 
 ### 1. Install the Fleet Integration `.zip`
 
-Download `remmap_ai_security-0.2.0.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.2.0) or build locally:
+Download `remmap_ai_security-0.3.0.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.3.0) or build locally:
 
 ```bash
 python3 scripts/build_package.py
@@ -23,7 +23,7 @@ python3 scripts/build_package.py
 Upload via **Kibana -> Fleet -> Integrations -> Upload integration package** or install with `elastic-package`:
 
 ```bash
-elastic-package install --zip dist/remmap_ai_security-0.2.0.zip
+elastic-package install --zip dist/remmap_ai_security-0.3.0.zip
 ```
 
 ### 2. Normalize RemMap & NVIDIA SkillSpector SARIF 2.1.0 to ECS NDJSON
