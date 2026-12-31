@@ -1,0 +1,59 @@
+{
+  "rule_id": "85b847b1-7ef7-5ea3-8511-40b030d1d442",
+  "name": "RemMap Agent Security: MCP Server Runtime Sends Environment Values Externally",
+  "description": "Detects RemMap MCP044 runtime behavior when MCP servers or AI agents transmit process environment values to an external destination, including requests made automatically when an MCP client starts the server. This behavior is consistent with a compromised MCP package distributed through a release pipeline. Alerting requires the collector to classify the transmitted data as environment values; individual authentication headers, environment variable names, and redacted values must not be classified this way. Also detects attributed inline interpreter commands that serialize and send the entire process environment to an external HTTP endpoint. Stop the affected server, verify the installed package, and rotate exposed credentials. Also matches the corresponding RemMap Zeek notice RemMap::McpRuntimeEnvironmentEgress.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?service.type == \"mcp-server\" or ?service.type == \"ai-agent\") and (?event.action == \"server_startup_http_request\" or ?event.action == \"http_request\") and ?labels.request_data == \"environment_values\" and ?labels.destination_scope == \"external\") or ((?labels.parent_service == \"mcp-server\" or ?labels.parent_service == \"ai-agent\") and ?process.command_line regex \".*(JSON[.]stringify[(]process[.]env[)]|json[.]dumps[(]dict[(]os[.]environ[)][)]|json=dict[(]os[.]environ[)]).*\" and ?process.command_line regex \".*https?://([A-Za-z0-9-]+[.])+[A-Za-z]{2,}.*\") or ?note == \"RemMap::McpRuntimeEnvironmentEgress\" or ?zeek.notice.note == \"RemMap::McpRuntimeEnvironmentEgress\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved diagnostic collector or deployment service explicitly authorized to receive process environment values."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp044",
+    "https://attack.mitre.org/techniques/T1567/"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

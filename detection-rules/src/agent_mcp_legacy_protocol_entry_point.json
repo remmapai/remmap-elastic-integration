@@ -1,0 +1,58 @@
+{
+  "rule_id": "02c57c1d-c4b7-5e81-bc1b-8748af7a205b",
+  "name": "RemMap Agent Security: MCP SDK v2 Server Uses Legacy Protocol Entry Point",
+  "description": "Detects RemMap MCP043 findings. A TypeScript or JavaScript MCP server built with SDK v2 connects directly to a legacy transport, without a modern serving entry point in the same package. Upgrading the SDK alone leaves this server on the 2025-era protocol. Use serveStdio for stdio or createMcpHandler for HTTP from the MCP SDK v2 server package to support the 2026-07-28 protocol. Enable legacy compatibility in that entry point if older clients still need access. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint.",
+  "risk_score": 21,
+  "severity": "low",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP043\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP043\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP043\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP043\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP043\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP043\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint\" or ?zeek.notice.note == \"RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0043",
+        "name": "Reconnaissance",
+        "reference": "https://attack.mitre.org/tactics/TA0043/"
+      },
+      "technique": [
+        {
+          "id": "T1595",
+          "name": "Active Scanning",
+          "reference": "https://attack.mitre.org/techniques/T1595/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp043"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

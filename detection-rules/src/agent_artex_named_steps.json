@@ -1,0 +1,58 @@
+{
+  "rule_id": "5583f63f-8077-533a-b86f-23f2004c760b",
+  "name": "RemMap Agent Security: ARTEX Step-Marked Probes, Files, or Accounts",
+  "description": "Detects distinctive ARTEX step-marked names in HTTP paths, files, and account names, such as artex_i8831 and artx-i8831, and baseline probes such as /zz_artx_44/. These markers can remain visible when the User-Agent does not identify ARTEX. Treat a match as a hunting signal because authorized security assessments and unrelated naming conventions can use similar names. Also matches the corresponding RemMap Zeek notice RemMap::ArtexNamedSteps.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where (?event.action == \"http_request\" and ?url.path regex \"(/[^/]+)*/(((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+))([.][A-Za-z0-9]{1,8})?(/.*|[?].*)?\") or ((?event.action == \"file_creation\" or ?event.action == \"file_modification\") and ?file.path regex \"(/[^/]+)*/(((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+))([.][A-Za-z0-9]{1,8})?(/.*|[?].*)?\") or ((?event.action == \"account_creation\" or ?event.action == \"authentication\") and ?user.name regex \"((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+)\") or ?note == \"RemMap::ArtexNamedSteps\" or ?zeek.notice.note == \"RemMap::ArtexNamedSteps\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0043",
+        "name": "Reconnaissance",
+        "reference": "https://attack.mitre.org/tactics/TA0043/"
+      },
+      "technique": [
+        {
+          "id": "T1595",
+          "name": "Active Scanning",
+          "reference": "https://attack.mitre.org/techniques/T1595/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized security assessment or application using similar resource names."
+  ],
+  "references": [
+    "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

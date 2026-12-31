@@ -1,7 +1,7 @@
 format_version: 3.0.3
 name: remmap_ai_security
 title: RemMap AI Security
-version: 0.3.0
+version: 0.3.1
 description: >-
   Ingest RemMap AI/MCP threat intelligence (/threats.json) and unified SARIF 2.1.0
   security findings from RemMap scanners and NVIDIA SkillSpector into Elastic ECS.

@@ -2,19 +2,19 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.3.0)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana**:
+Standards-compliant **Elastic Fleet Integration (`remmap_ai_security` v0.3.1)** that brings unified AI, MCP, and agent supply-chain security into **Elasticsearch and Kibana**:
 
 - **Live RemMap Threat Intelligence (`threat_feed`):** Polls `https://remmap.com/threats.json` via Elastic Agent `httpjson` and maps advisories into Elastic Common Schema (ECS) `threat.*` and `vulnerability.*` fields.
 - **Unified SARIF 2.1.0 Findings (`sarif_findings`):** Ingests SARIF 2.1.0 reports from **RemMap scanners** (the flagship [remmap](https://github.com/remmapai/remmap) CLI, which consolidates the earlier standalone scanners) **and NVIDIA SkillSpector** side-by-side into unified ECS `vulnerability.*`, `rule.*`, and `event.*` fields.
 - **Pre-built Kibana Dashboard:** Includes `remmap-ai-security-overview.json` comparing scanner findings, severity breakdown, and live threat advisories.
-- **Kibana Detection Rules (new in v0.2.0):** 47 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
+- **Kibana Detection Rules (new in v0.2.0):** 51 ready-to-import rules for [RemMap Zeek AI Security](https://github.com/remmapai/remmap-zeek-ai-security) notices plus cloud IAM wildcard grants and Kubernetes `cluster-admin` bindings.
 - **Zeek AI Security Dashboard (new in v0.2.0):** Kibana saved-object NDJSON with panels for AI/MCP protocol activity, shadow-AI LLM egress by provider, DNS tunneling and unauthorized DoH, cloud metadata and plaintext credential notices, BGP and legacy management notices, and cloud IAM / Kubernetes / OSPF changes.
 
 ## Quick Start
 
 ### 1. Install the Fleet Integration `.zip`
 
-Download `remmap_ai_security-0.3.0.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.3.0) or build locally:
+Download `remmap_ai_security-0.3.1.zip` from [GitHub Releases](https://github.com/remmapai/remmap-elastic-integration/releases/tag/v0.3.1) or build locally:
 
 ```bash
 python3 scripts/build_package.py
@@ -23,7 +23,7 @@ python3 scripts/build_package.py
 Upload via **Kibana -> Fleet -> Integrations -> Upload integration package** or install with `elastic-package`:
 
 ```bash
-elastic-package install --zip dist/remmap_ai_security-0.3.0.zip
+elastic-package install --zip dist/remmap_ai_security-0.3.1.zip
 ```
 
 ### 2. Normalize RemMap & NVIDIA SkillSpector SARIF 2.1.0 to ECS NDJSON
@@ -94,7 +94,7 @@ The additional ARTEX rules are investigative leads. Treat `ARTEX-Assessment/1.0`
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 47 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 51 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 
@@ -195,3 +195,19 @@ Additional runtime and advisory detections use the following collector normaliza
 - ARTEX: set `service.name` to `artex`. For MCP registration requests, use `event.action` = `http_request` and record `url.path`, `http.request.method`, and `http.request.mime_type`. For sensitive-file requests, use `ask_operator` and record `file.path`. For credential redirects, use `llm_redirect` and set `labels.redirect_scope` to `cross_origin` only when the destination origin differs.
 
 Examples are in `tests/fixtures/agent_runtime_safeguards.json`.
+## MCP Migration, Runtime Environment Transmission, and ARTEX Resource Names
+
+| Detection | Source | Zeek notice |
+| --- | --- | --- |
+| MCP SDK v2 Server Uses Legacy Protocol Entry Point | [MCP043](https://remmap.com/tools#rule-mcp043) | `RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint` |
+| MCP Bulk Environment Transmission Finding | [MCP044](https://remmap.com/tools#rule-mcp044) | `RemMap::Agent_MCP044_McpEnvironmentFindings` |
+| MCP Server Runtime Sends Environment Values Externally | [MCP044](https://remmap.com/tools#rule-mcp044) | `RemMap::McpRuntimeEnvironmentEgress` |
+| ARTEX Step-Marked Probes, Files, or Accounts | [Unit 42](https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt) | `RemMap::ArtexNamedSteps` |
+
+Forward RemMap findings in their existing JSON formats. Baselined findings are excluded. MCP043 only reports RemMap findings because legacy protocol traffic can also come from modern servers with compatibility enabled.
+
+For runtime environment transmission, record an event with `service.type` set to `mcp-server` or `ai-agent` and `event.action` set to `server_startup_http_request` for requests made before the first tool or client request, or `http_request` for later requests. Set `labels.request_data` to `environment_values` only when the body or query string contains the values of multiple environment variables. Use other values for names, redacted data, or a single authentication header. Set `labels.destination_scope` to `external` only for destinations outside the local host and internal network. Do not include secret values in these audit events. For child process commands, set `labels.parent_service` to `mcp-server` or `ai-agent` and record `process.command_line`.
+
+For ARTEX resource names, normalize HTTP requests with `event.action` = `http_request` and `url.path`; file events with `event.action` = `file_creation` or `file_modification` and `file.path`; and account events with `event.action` = `account_creation` or `authentication` and `user.name`. Review these alerts together with surrounding activity.
+
+Examples are in `tests/fixtures/mcp_startup_artex.json`.
