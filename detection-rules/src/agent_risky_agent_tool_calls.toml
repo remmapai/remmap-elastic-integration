@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects JSON-RPC MCP calls to browser_run_code_unsafe or shell_send, independent of User-Agent. Advisories describe abuse of these tools for sandbox escape (CVE-2026-162819) and bypassing denied-command rules (CVE-2026-162835) in ARTEX. Also matches the corresponding RemMap Zeek notice."
+false_positives = ["Authorized use of browser code execution or persistent agent shell sessions."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Risky Agent Tool Calls Reported in Threat Feed"
+note = "Review the calling agent, tool arguments, and prompt source; disable unsafe browser execution and restrict decoded shell input."
+references = ["https://nvd.nist.gov/vuln/detail/CVE-2026-162819", "https://nvd.nist.gov/vuln/detail/CVE-2026-162835", "https://remmap.com/threats.json"]
+risk_score = 73
+rule_id = "aabcba02-2051-5875-8bb4-d10dd06a7eaa"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "eql"
+query = "any where (http.request.body.content like \"*\\\"tools/call\\\"*\" and http.request.body.content like \"*jsonrpc*\" and http.request.body.content like (\"*\\\"browser_run_code_unsafe\\\"*\", \"*\\\"shell_send\\\"*\")) or (message like \"*\\\"tools/call\\\"*\" and message like \"*jsonrpc*\" and message like (\"*\\\"browser_run_code_unsafe\\\"*\", \"*\\\"shell_send\\\"*\")) or note == \"RemMap::MCP_Risky_Tool_Invocation\" or zeek.notice.note == \"RemMap::MCP_Risky_Tool_Invocation\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"

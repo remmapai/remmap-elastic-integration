@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap A2A028 findings where elevated access, rate-limit bypass, or authentication bypass depends on a client-supplied AI-agent identity without verification, and corresponding RemMap Zeek notices for unsigned agent identity headers on MCP or A2A requests."
+false_positives = ["Clients that send identity headers to servers which only log or block them."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Agent Security: Unverified AI Agent Identity Grants"
+note = "Verify Web Bot Auth signatures, reverse DNS, or published IP ranges before trusting an agent identity."
+references = ["https://remmap.com/tools#rule-a2a028"]
+risk_score = 73
+rule_id = "cd5320c3-54fa-50c6-93e2-1def6e35b493"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "query"
+query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"A2A028\")) or note: \"RemMap::A2A_Unverified_Agent_Identity\" or zeek.notice.note: \"RemMap::A2A_Unverified_Agent_Identity\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1556"
+name = "Modify Authentication Process"
+reference = "https://attack.mitre.org/techniques/T1556/"
+[rule.threat.tactic]
+id = "TA0004"
+name = "Privilege Escalation"
+reference = "https://attack.mitre.org/tactics/TA0004/"

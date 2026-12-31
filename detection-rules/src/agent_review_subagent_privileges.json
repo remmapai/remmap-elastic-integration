@@ -1,0 +1,58 @@
+{
+  "rule_id": "5757f9a3-082f-5e3b-acc3-395a7a962841",
+  "name": "RemMap Agent Security: Overprivileged Review-Only Subagent",
+  "description": "Detects RemMap A2A029 findings for review-only or read-only subagents that inherit all tools or receive shell, network, delegation, or MCP tools, and corresponding RemMap Zeek notices.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "query",
+  "language": "kuery",
+  "query": "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"A2A029\")) or note: \"RemMap::A2A_Review_Subagent_Privileges\" or zeek.notice.note: \"RemMap::A2A_Review_Subagent_Privileges\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Specialized review agents that intentionally require additional tools."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-a2a029"
+  ],
+  "note": "Give the review-only subagent an explicit allowlist containing only the reading and review tools it needs.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

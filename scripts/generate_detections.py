@@ -42,6 +42,8 @@ TECHNIQUES = {
     "T1098.001": ("Account Manipulation", "Additional Cloud Credentials", "T1098"),
     "T1552": ("Unsecured Credentials", None, None),
     "T1595": ("Active Scanning", None, None),
+    "T1556": ("Modify Authentication Process", None, None),
+    "T1059": ("Command and Scripting Interpreter", None, None),
     "T1190": ("Exploit Public-Facing Application", None, None),
     "T1195.002": ("Supply Chain Compromise", "Compromise Software Supply Chain", "T1195"),
 }
@@ -235,6 +237,127 @@ RULES = [
 ]
 
 
+# Agent security findings from RemMap and the corresponding Zeek notices.
+RULES.extend([{'slug': 'agent_mcp_launch_credentials',
+  'name': 'RemMap Agent Security: MCP Credentials in Configuration or Launch Arguments',
+  'description': 'Detects RemMap MCP001 findings, including credentials hardcoded in MCP server command arguments, '
+                 'Bearer authorization headers, token options, and URL query parameters, and the corresponding RemMap '
+                 'Zeek notice.',
+  'severity': 'high',
+  'risk_score': 73,
+  'threat': [('TA0006', ['T1552.001'])],
+  'false_positives': ['Historical scan output from before the exposed credential was rotated.'],
+  'investigation': 'Rotate any exposed credential and replace the literal value with an environment or secret-store '
+                   'reference.',
+  'references': ['https://remmap.com/tools#rule-mcp001'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("MCP001")) or note: '
+           '"RemMap::MCP_Launch_Credentials" or zeek.notice.note: "RemMap::MCP_Launch_Credentials"'},
+ {'slug': 'agent_mcp_remote_browser_control',
+  'name': 'RemMap Agent Security: MCP Remote Browser Control',
+  'description': 'Detects RemMap MCP032 advisory findings for Chrome DevTools, Playwright, or Puppeteer MCP servers '
+                 'that connect to a non-local browser control endpoint or enable experimental WebMCP, and '
+                 'corresponding RemMap Zeek notices for remote Chrome DevTools connections.',
+  'severity': 'low',
+  'risk_score': 21,
+  'threat': [('TA0008', ['T1021'])],
+  'false_positives': ['Approved remote browser automation or development environments.'],
+  'investigation': 'Confirm that the remote browser is approved; prefer a local browser endpoint and restrict access '
+                   'to DevTools ports.',
+  'references': ['https://remmap.com/tools#rule-mcp032'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("MCP032")) or note: '
+           '"RemMap::MCP_Remote_Browser_Control" or zeek.notice.note: "RemMap::MCP_Remote_Browser_Control"'},
+ {'slug': 'agent_mcp_lethal_trifecta',
+  'name': 'RemMap Agent Security: MCP Lethal Trifecta',
+  'description': 'Detects RemMap MCP033 findings where one agent combines private-data access, untrusted content, and '
+                 'outbound communication, and corresponding RemMap Zeek notices when one client uses all three MCP '
+                 'tool categories within ten minutes.',
+  'severity': 'high',
+  'risk_score': 73,
+  'threat': [('TA0010', ['T1567'])],
+  'false_positives': ['Agents with configured human approval or destination allowlists.'],
+  'investigation': 'Separate the agent capabilities or require human approval and restrict outbound destinations.',
+  'references': ['https://remmap.com/tools#rule-mcp033'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("MCP033")) or note: "RemMap::MCP_Lethal_Trifecta" '
+           'or zeek.notice.note: "RemMap::MCP_Lethal_Trifecta"'},
+ {'slug': 'agent_email_to_agent',
+  'name': 'RemMap Agent Security: Email-to-Agent Pipeline Security Risks',
+  'description': 'Detects RemMap A2A025, A2A026, and A2A027 findings for undelimited inbound email in model prompts, '
+                 'email-driven agents with ungated outbound tools, and automatic replies without mail-loop protection, '
+                 'plus corresponding RemMap Zeek notices.',
+  'severity': 'high',
+  'risk_score': 73,
+  'threat': [('TA0001', ['T1190'])],
+  'false_positives': ['Approved email summarization workflows with equivalent safeguards.'],
+  'investigation': 'Delimit inbound email as untrusted data, require approval or recipient allowlists for email '
+                   'actions, and add mail-loop protection.',
+  'references': ['https://remmap.com/tools#rule-a2a025',
+                 'https://remmap.com/tools#rule-a2a026',
+                 'https://remmap.com/tools#rule-a2a027'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("A2A025" or "A2A026" or "A2A027")) or note: '
+           '"RemMap::A2A_Email_Agent_Risk" or zeek.notice.note: "RemMap::A2A_Email_Agent_Risk"'},
+ {'slug': 'agent_unverified_agent_identity',
+  'name': 'RemMap Agent Security: Unverified AI Agent Identity Grants',
+  'description': 'Detects RemMap A2A028 findings where elevated access, rate-limit bypass, or authentication bypass '
+                 'depends on a client-supplied AI-agent identity without verification, and corresponding RemMap Zeek '
+                 'notices for unsigned agent identity headers on MCP or A2A requests.',
+  'severity': 'high',
+  'risk_score': 73,
+  'threat': [('TA0004', ['T1556'])],
+  'false_positives': ['Clients that send identity headers to servers which only log or block them.'],
+  'investigation': 'Verify Web Bot Auth signatures, reverse DNS, or published IP ranges before trusting an agent '
+                   'identity.',
+  'references': ['https://remmap.com/tools#rule-a2a028'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("A2A028")) or note: '
+           '"RemMap::A2A_Unverified_Agent_Identity" or zeek.notice.note: "RemMap::A2A_Unverified_Agent_Identity"'},
+ {'slug': 'agent_review_subagent_privileges',
+  'name': 'RemMap Agent Security: Overprivileged Review-Only Subagent',
+  'description': 'Detects RemMap A2A029 findings for review-only or read-only subagents that inherit all tools or '
+                 'receive shell, network, delegation, or MCP tools, and corresponding RemMap Zeek notices.',
+  'severity': 'medium',
+  'risk_score': 47,
+  'threat': [('TA0002', ['T1059'])],
+  'false_positives': ['Specialized review agents that intentionally require additional tools.'],
+  'investigation': 'Give the review-only subagent an explicit allowlist containing only the reading and review tools '
+                   'it needs.',
+  'references': ['https://remmap.com/tools#rule-a2a029'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': '((event.module: ("remmap" or "remmap.watch") or (event.dataset: "remmap_ai_security.sarif_findings" and '
+           'vulnerability.scanner.vendor: "RemMap")) and rule.id: ("A2A029")) or note: '
+           '"RemMap::A2A_Review_Subagent_Privileges" or zeek.notice.note: "RemMap::A2A_Review_Subagent_Privileges"'},
+ {'slug': 'agent_risky_agent_tool_calls',
+  'name': 'RemMap Agent Security: Risky Agent Tool Calls Reported in Threat Feed',
+  'description': 'Detects JSON-RPC MCP calls to browser_run_code_unsafe or shell_send, independent of User-Agent. '
+                 'Advisories describe abuse of these tools for sandbox escape (CVE-2026-162819) and bypassing '
+                 'denied-command rules (CVE-2026-162835) in ARTEX. Also matches the corresponding RemMap Zeek notice.',
+  'severity': 'high',
+  'risk_score': 73,
+  'threat': [('TA0002', ['T1059'])],
+  'false_positives': ['Authorized use of browser code execution or persistent agent shell sessions.'],
+  'investigation': 'Review the calling agent, tool arguments, and prompt source; disable unsafe browser execution and '
+                   'restrict decoded shell input.',
+  'references': ['https://nvd.nist.gov/vuln/detail/CVE-2026-162819',
+                 'https://nvd.nist.gov/vuln/detail/CVE-2026-162835',
+                 'https://remmap.com/threats.json'],
+  'index': ['logs-*', 'zeek-*', 'filebeat-*', 'remmap-*'],
+  'query': 'any where (http.request.body.content like "*\\"tools/call\\"*" and http.request.body.content like '
+           '"*jsonrpc*" and http.request.body.content like ("*\\"browser_run_code_unsafe\\"*", "*\\"shell_send\\"*")) '
+           'or (message like "*\\"tools/call\\"*" and message like "*jsonrpc*" and message like '
+           '("*\\"browser_run_code_unsafe\\"*", "*\\"shell_send\\"*")) or note == "RemMap::MCP_Risky_Tool_Invocation" '
+           'or zeek.notice.note == "RemMap::MCP_Risky_Tool_Invocation"',
+  'language': 'eql',
+  'preserve_query': True}])
+
+
 def rule_id(slug: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://remmap.com/elastic/detection-rules/{slug}"))
 
@@ -282,7 +405,7 @@ def build_rule(r: dict) -> dict:
         "interval": "5m",
         "max_signals": 100,
         "enabled": True,
-        "tags": ["RemMap", "Zeek", "Network", "AI Security"] if r["slug"].startswith("zeek") else ["RemMap", "Cloud", "Kubernetes", "IAM"],
+        "tags": ["RemMap", "Zeek", "Network", "AI Security"] if r["slug"].startswith("zeek") else (["RemMap", "AI Security", "MCP"] if r["slug"].startswith("agent_") else ["RemMap", "Cloud", "Kubernetes", "IAM"]),
         "threat": threat_json(r["threat"]),
         "false_positives": r["false_positives"],
         "references": r.get("references", ["https://github.com/remmapai/remmap-zeek-ai-security", "https://remmap.com/tools"]),
@@ -300,8 +423,8 @@ def toml_str(s: str) -> str:
 
 
 def to_toml(rule: dict, slug: str) -> str:
-    rule_date = "2026/12/31" if slug == "aof_artex_http_user_agent" else "2026/12/25"
-    lines = ["[metadata]", f'creation_date = "{rule_date}"', 'maturity = "production"', f'updated_date = "{rule_date}"', 'integration = ["zeek"]' if slug.startswith("zeek") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
+    rule_date = "2026/12/31" if slug == "aof_artex_http_user_agent" or slug.startswith("agent_") else "2026/12/25"
+    lines = ["[metadata]", f'creation_date = "{rule_date}"', 'maturity = "production"', f'updated_date = "{rule_date}"', 'integration = ["zeek"]' if slug.startswith("zeek") or slug.startswith("agent_") else 'integration = ["aws", "kubernetes"]', "", "[rule]"]
     order = ["author", "description", "false_positives", "from", "index", "language", "license", "name", "note", "references", "risk_score", "rule_id", "severity", "tags", "type", "query"]
     for k in order:
         v = rule[k]
@@ -362,6 +485,9 @@ PANELS = [
      ["event.dataset", "event.action", "user.name", "source.ip", "message"]),
     ("remmap-aof-defense-notices", "Agentic Offensive Framework (AOF) Burst, AI-Platform Probes, and Artifacts",
      notice_query("RemMap::AOF_Tool_Family_Burst", "RemMap::AOF_AI_Platform_Exploit_Probe", "RemMap::AOF_Framework_Artifact"),
+     ["note", "msg", "id.orig_h", "id.resp_h"]),
+    ("remmap-agent-security-notices", "Agent Security and Risky MCP Tool Call Notices",
+     notice_query("RemMap::MCP_Launch_Credentials", "RemMap::MCP_Remote_Browser_Control", "RemMap::MCP_Lethal_Trifecta", "RemMap::A2A_Email_Agent_Risk", "RemMap::A2A_Unverified_Agent_Identity", "RemMap::A2A_Review_Subagent_Privileges", "RemMap::MCP_Risky_Tool_Invocation"),
      ["note", "msg", "id.orig_h", "id.resp_h"]),
 ]
 

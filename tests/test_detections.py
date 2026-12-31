@@ -58,6 +58,13 @@ DASHBOARD_NDJSON = ROOT / "dashboards" / "remmap-zeek-ai-security-dashboard.ndjs
 
 SEVERITY_RISK = {"low": (1, 21), "medium": (22, 47), "high": (48, 73), "critical": (74, 100)}
 NOTICE_NAMES = {
+    "RemMap::MCP_Launch_Credentials",
+    "RemMap::MCP_Remote_Browser_Control",
+    "RemMap::MCP_Lethal_Trifecta",
+    "RemMap::A2A_Email_Agent_Risk",
+    "RemMap::A2A_Unverified_Agent_Identity",
+    "RemMap::A2A_Review_Subagent_Privileges",
+    "RemMap::MCP_Risky_Tool_Invocation",
     "RemMap::MCP_Unencrypted_HTTP",
     "RemMap::MCP_External_Endpoint",
     "RemMap::A2A_External_Discovery",
@@ -137,7 +144,7 @@ class TestDetectionRules(unittest.TestCase):
 
     def test_rule_count_and_export_summary(self) -> None:
         self.assertGreaterEqual(len(self.rules), 10)
-        self.assertLessEqual(len(self.rules), 16)
+        self.assertLessEqual(len(self.rules), 23)
         self.assertEqual(len(self.objects), len(self.rules) + 1)
         self.assertEqual(self.summary.get("exported_rules_count"), len(self.rules))
         self.assertEqual(self.summary.get("missing_rules_count"), 0)

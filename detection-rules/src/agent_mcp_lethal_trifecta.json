@@ -1,0 +1,58 @@
+{
+  "rule_id": "6a4892c6-8e10-5d57-b5ed-5dab26f0b9f3",
+  "name": "RemMap Agent Security: MCP Lethal Trifecta",
+  "description": "Detects RemMap MCP033 findings where one agent combines private-data access, untrusted content, and outbound communication, and corresponding RemMap Zeek notices when one client uses all three MCP tool categories within ten minutes.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "query",
+  "language": "kuery",
+  "query": "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"MCP033\")) or note: \"RemMap::MCP_Lethal_Trifecta\" or zeek.notice.note: \"RemMap::MCP_Lethal_Trifecta\"",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Agents with configured human approval or destination allowlists."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp033"
+  ],
+  "note": "Separate the agent capabilities or require human approval and restrict outbound destinations.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

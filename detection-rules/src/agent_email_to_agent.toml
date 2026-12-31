@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap A2A025, A2A026, and A2A027 findings for undelimited inbound email in model prompts, email-driven agents with ungated outbound tools, and automatic replies without mail-loop protection, plus corresponding RemMap Zeek notices."
+false_positives = ["Approved email summarization workflows with equivalent safeguards."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "kuery"
+license = "MIT"
+name = "RemMap Agent Security: Email-to-Agent Pipeline Security Risks"
+note = "Delimit inbound email as untrusted data, require approval or recipient allowlists for email actions, and add mail-loop protection."
+references = ["https://remmap.com/tools#rule-a2a025", "https://remmap.com/tools#rule-a2a026", "https://remmap.com/tools#rule-a2a027"]
+risk_score = 73
+rule_id = "7e5f299f-9dce-5531-b13c-e2033ce4b752"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP"]
+type = "query"
+query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"A2A025\" or \"A2A026\" or \"A2A027\")) or note: \"RemMap::A2A_Email_Agent_Risk\" or zeek.notice.note: \"RemMap::A2A_Email_Agent_Risk\""
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"
