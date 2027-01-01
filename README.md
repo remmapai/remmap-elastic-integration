@@ -94,7 +94,7 @@ The additional ARTEX rules are investigative leads. Treat `ARTEX-Assessment/1.0`
 2. In Kibana, open **Security -> Rules -> Detection rules (SIEM)**.
 3. Select **Import rules** (the upload icon above the rules table).
 4. Choose `detection-rules/remmap-detection-rules.ndjson` and select **Import rules**. Leave **Overwrite existing detection rules with conflicting "rule_id"** unchecked on the first import.
-5. Confirm that 109 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
+5. Confirm that 114 rules were imported, then review each rule's index patterns (`logs-*`, `zeek-*`, `filebeat-*`) and adjust them to the indices that hold your Zeek, CloudTrail, and Kubernetes audit data.
 
 ### Import the Zeek AI Security dashboard
 
@@ -344,9 +344,25 @@ The detections also match the corresponding Splunk and Elastic SARIF ingestion e
 
 Examples are in `tests/fixtures/package_behavior_findings.json`.
 
+## AI Cost Anomaly Findings
+
+| Detection | Source | Zeek notice |
+| --- | --- | --- |
+| AI Spending Spike Above Session Baseline | [TRC032](https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md) | `RemMap::Agent_TRC032_CostSpendingSpike` |
+| Expensive AI Calls Repeat Without Progress | [TRC033](https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md) | `RemMap::Agent_TRC033_CostRepeatedCallsNoProgress` |
+| Unbounded AI Model or Tool Fan-Out | [TRC034](https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md) | `RemMap::Agent_TRC034_CostUnboundedFanout` |
+| Untrusted Input Controls AI Spending | [TRC035](https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md) | `RemMap::Agent_TRC035_CostUntrustedSpendingControl` |
+| AI Token Amplification Across Linked Calls | [TRC037](https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md) | `RemMap::Agent_TRC037_CostTokenAmplification` |
+
+Forward individual findings as JSONL, OCSF, or ECS, one event per line, from `remmap scan . --modules cost-anomalies --format jsonl`.
+
+The detections also match the corresponding Splunk and Elastic SARIF ingestion events and RemMap Zeek notices. Baselined findings are excluded.
+
+Examples are in `tests/fixtures/cost_anomaly_findings.json`.
+
 ## MITRE ATLAS and ATT&CK
 
-101 AI security detections are mapped to specific techniques in MITRE ATLAS 2026.12 and MITRE ATT&CK Enterprise 20.2. See the [searchable mapping table](mappings/README.md) or the [JSON catalog](mappings/mitre-mappings.json).
+106 AI security detections are mapped to specific techniques in MITRE ATLAS 2026.12 and MITRE ATT&CK Enterprise 20.2. See the [searchable mapping table](mappings/README.md) or the [JSON catalog](mappings/mitre-mappings.json).
 
 Generated Kibana rules carry `MITRE ATLAS AML.T…` tags and links to the corresponding ATLAS techniques.
 

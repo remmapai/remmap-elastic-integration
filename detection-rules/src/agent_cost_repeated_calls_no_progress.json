@@ -1,0 +1,60 @@
+{
+  "rule_id": "a6cab35f-36d7-570c-8e49-fd9791ae4a41",
+  "name": "RemMap Agent Security: Expensive AI Calls Repeat Without Progress",
+  "description": "Detects RemMap TRC033 findings. At least three consecutive expensive calls to the same model or tool repeat without progress, based on explicit progress fields or identical inputs and outputs. Stop retrying when calls make no progress. Cache results and require a changed strategy or human review. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC033_CostRepeatedCallsNoProgress.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC033\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC033\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC033\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC033\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC033\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC033\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC033_CostRepeatedCallsNoProgress\" or ?zeek.notice.note == \"RemMap::Agent_TRC033_CostRepeatedCallsNoProgress\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0034.002"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1499",
+          "name": "Endpoint Denial of Service",
+          "reference": "https://attack.mitre.org/techniques/T1499/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved repeat of the same model or tool operation recorded without a polling indicator."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc033",
+    "https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

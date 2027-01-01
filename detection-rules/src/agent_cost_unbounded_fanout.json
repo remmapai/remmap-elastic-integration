@@ -1,0 +1,61 @@
+{
+  "rule_id": "f306282b-7485-5087-a548-4de33ac9e00b",
+  "name": "RemMap Agent Security: Unbounded AI Model or Tool Fan-Out",
+  "description": "Detects RemMap TRC034 findings. A request-controlled collection drives an unlimited number of AI calls, or a recorded parent starts many costly AI calls without a recorded limit. Cap the number of calls before starting them and enforce a total spending budget for the request or session. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC034_CostUnboundedFanout.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC034\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC034\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC034\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC034\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC034\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC034\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC034_CostUnboundedFanout\" or ?zeek.notice.note == \"RemMap::Agent_TRC034_CostUnboundedFanout\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0034.002",
+    "MITRE ATLAS AML.T0029"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1499",
+          "name": "Endpoint Denial of Service",
+          "reference": "https://attack.mitre.org/techniques/T1499/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved large batch with spending limits enforced by an upstream service that does not record those limits."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc034",
+    "https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

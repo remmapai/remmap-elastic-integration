@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap TRC035 findings. Untrusted or request-controlled input determines a model, token limit, number of generations, retry count, or iteration limit without server-side validation. Clamp numeric spending parameters to server-defined limits and restrict model selection to a server-side allowlist. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC035_CostUntrustedSpendingControl."
+false_positives = ["A caller whose spending controls are enforced by another service that does not record them."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Untrusted Input Controls AI Spending"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-trc035", "https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md"]
+risk_score = 73
+rule_id = "dfee89ef-d89f-564c-aed1-26c80c3276c8"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0034", "MITRE ATLAS AML.T0034.001"]
+type = "eql"
+query = "any where ((?rule_id == \"TRC035\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC035\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC035\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC035\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC035\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC035\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC035_CostUntrustedSpendingControl\" or ?zeek.notice.note == \"RemMap::Agent_TRC035_CostUntrustedSpendingControl\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1499"
+name = "Endpoint Denial of Service"
+reference = "https://attack.mitre.org/techniques/T1499/"
+[rule.threat.tactic]
+id = "TA0040"
+name = "Impact"
+reference = "https://attack.mitre.org/tactics/TA0040/"

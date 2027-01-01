@@ -1,0 +1,61 @@
+{
+  "rule_id": "d523f4c3-1378-5e1a-ad28-46bd15a1a2aa",
+  "name": "RemMap Agent Security: AI Spending Spike Above Session Baseline",
+  "description": "Detects RemMap TRC032 findings. A recorded AI model or tool call costs or consumes at least five times the rolling baseline of equivalent calls in the same session, and exceeds a minimum absolute amount. Stop or review the session, reduce the request size, and enforce a per-session budget before further calls. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC032_CostSpendingSpike.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC032\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC032\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC032\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC032\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC032\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC032\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC032_CostSpendingSpike\" or ?zeek.notice.note == \"RemMap::Agent_TRC032_CostSpendingSpike\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0034",
+    "MITRE ATLAS AML.T0034.002"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1499",
+          "name": "Endpoint Denial of Service",
+          "reference": "https://attack.mitre.org/techniques/T1499/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved batch job or intentionally larger request, or a finding forwarded from before spending controls changed."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc032",
+    "https://github.com/remmapai/remmap/blob/main/docs/COST-ANOMALIES.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
