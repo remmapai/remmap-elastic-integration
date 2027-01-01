@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap NHI003 findings. An agent or MCP integration explicitly disables credential expiration or issues credentials with a lifetime longer than 90 days. Issue short-lived credentials with a finite expiration, preferably minutes or hours, and renew them through the identity provider. Also matches the corresponding RemMap Zeek notice RemMap::Agent_NHI003_LongLivedToken."
+false_positives = ["An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Non-Expiring or Long-Lived Agent Token"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-nhi003", "https://github.com/remmapai/remmap/blob/main/docs/AGENT-IDENTITY.md"]
+risk_score = 47
+rule_id = "be2d6a38-ca3c-5582-bf33-69239d1f0b01"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0091.000", "MITRE ATLAS AML.T0055"]
+type = "eql"
+query = "any where ((?rule_id == \"NHI003\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"NHI003\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"NHI003\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"NHI003\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"NHI003\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"NHI003\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_NHI003_LongLivedToken\" or ?zeek.notice.note == \"RemMap::Agent_NHI003_LongLivedToken\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1550"
+name = "Use Alternate Authentication Material"
+reference = "https://attack.mitre.org/techniques/T1550/"
+[[rule.threat.technique.subtechnique]]
+id = "T1550.001"
+name = "Application Access Token"
+reference = "https://attack.mitre.org/techniques/T1550/001/"
+[rule.threat.tactic]
+id = "TA0008"
+name = "Lateral Movement"
+reference = "https://attack.mitre.org/tactics/TA0008/"

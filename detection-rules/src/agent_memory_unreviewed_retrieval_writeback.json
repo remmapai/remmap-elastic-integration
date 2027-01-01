@@ -1,0 +1,67 @@
+{
+  "rule_id": "2199da0e-5336-5912-92e8-161b4e300ab3",
+  "name": "RemMap Agent Security: Retrieved Content Persisted Without Review",
+  "description": "Detects RemMap MEM007 findings. Retrieved content is stored in memory, or configured or coded to be written back into memory, without review. Review retrieved content before persisting it, or place unreviewed content in quarantine. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MEM007_MemoryUnreviewedRetrievalWriteback.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MEM007\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MEM007\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MEM007\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MEM007\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MEM007\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MEM007\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MEM007_MemoryUnreviewedRetrievalWriteback\" or ?zeek.notice.note == \"RemMap::Agent_MEM007_MemoryUnreviewedRetrievalWriteback\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0070",
+    "MITRE ATLAS AML.T0080.000"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1565",
+          "name": "Data Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1565/",
+          "subtechnique": [
+            {
+              "id": "T1565.001",
+              "name": "Stored Data Manipulation",
+              "reference": "https://attack.mitre.org/techniques/T1565/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mem007",
+    "https://github.com/remmapai/remmap/blob/main/docs/MEMORY-AUDIT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

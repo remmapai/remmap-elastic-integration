@@ -1,0 +1,60 @@
+{
+  "rule_id": "b46b20a6-97ee-539c-a446-f4d9bffb87e6",
+  "name": "RemMap Agent Security: Agent Payments Lack Network or Asset Restrictions",
+  "description": "Detects RemMap PAY005 findings. An agent payment flow does not declare an effective restriction for both the permitted payment networks and the permitted payment assets. Declare explicit allowed networks and allowed assets, and reject payments outside those lists. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY005_PaymentUnrestrictedNetworkAsset.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"PAY005\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PAY005\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PAY005\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PAY005\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PAY005\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PAY005\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PAY005_PaymentUnrestrictedNetworkAsset\" or ?zeek.notice.note == \"RemMap::Agent_PAY005_PaymentUnrestrictedNetworkAsset\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1657",
+          "name": "Financial Theft",
+          "reference": "https://attack.mitre.org/techniques/T1657/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-pay005",
+    "https://github.com/remmapai/remmap/blob/main/docs/AGENT-PAYMENTS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

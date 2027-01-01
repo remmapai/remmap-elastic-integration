@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap PAY006 findings. An agent trace records two or more identical paid tool calls by the same agent in one session, which can cause unnecessary spending. Reuse previous results where appropriate, cache paid responses, or use idempotency controls to avoid duplicate charges. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY006_PaymentRepeatedPaidCalls."
+false_positives = ["An intentionally repeated purchase or a retry of a paid operation that previously failed."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Repeated Identical Paid Tool Calls"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-pay006", "https://github.com/remmapai/remmap/blob/main/docs/AGENT-PAYMENTS.md"]
+risk_score = 21
+rule_id = "5f4effbe-d646-5ecc-acdc-5c794405d8ff"
+severity = "low"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0034.002", "MITRE ATLAS AML.T0053"]
+type = "eql"
+query = "any where ((?rule_id == \"PAY006\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PAY006\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PAY006\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PAY006\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PAY006\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PAY006\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PAY006_PaymentRepeatedPaidCalls\" or ?zeek.notice.note == \"RemMap::Agent_PAY006_PaymentRepeatedPaidCalls\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1499"
+name = "Endpoint Denial of Service"
+reference = "https://attack.mitre.org/techniques/T1499/"
+[rule.threat.tactic]
+id = "TA0040"
+name = "Impact"
+reference = "https://attack.mitre.org/tactics/TA0040/"

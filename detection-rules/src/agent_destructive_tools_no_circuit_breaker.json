@@ -1,0 +1,61 @@
+{
+  "rule_id": "8c16543d-14f2-559e-8a8f-c0a754ef79b3",
+  "name": "RemMap Agent Security: Agent With Destructive Tools Has No Circuit Breaker",
+  "description": "Detects RemMap GRD012 findings. An agent or MCP configuration grants destructive, command-execution, or payment tools without a circuit breaker or finite execution limit. Configure a session circuit breaker for failed or denied calls and a tool-call rate limit. Also matches the corresponding RemMap Zeek notice RemMap::Agent_GRD012_DestructiveToolsNoCircuitBreaker.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"GRD012\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"GRD012\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"GRD012\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"GRD012\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"GRD012\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"GRD012\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_GRD012_DestructiveToolsNoCircuitBreaker\" or ?zeek.notice.note == \"RemMap::Agent_GRD012_DestructiveToolsNoCircuitBreaker\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0034.002",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1499",
+          "name": "Endpoint Denial of Service",
+          "reference": "https://attack.mitre.org/techniques/T1499/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-grd012",
+    "https://github.com/remmapai/remmap/blob/main/docs/RUNTIME-RESPONSE-ACTIONS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

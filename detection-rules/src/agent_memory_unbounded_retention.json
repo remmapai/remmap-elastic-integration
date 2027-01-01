@@ -1,0 +1,60 @@
+{
+  "rule_id": "7d92ee22-8dd1-555a-b5ab-e307ca65e418",
+  "name": "RemMap Agent Security: Memory Retention Is Missing or Unbounded",
+  "description": "Detects RemMap MEM005 findings. A stored memory entry or memory configuration lacks a finite retention period, or explicitly disables expiration. Set a positive time-to-live, expiration date, or store-level retention period. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MEM005_MemoryUnboundedRetention.",
+  "risk_score": 21,
+  "severity": "low",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MEM005\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MEM005\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MEM005\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MEM005\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MEM005\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MEM005\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MEM005_MemoryUnboundedRetention\" or ?zeek.notice.note == \"RemMap::Agent_MEM005_MemoryUnboundedRetention\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0085.002"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0009",
+        "name": "Collection",
+        "reference": "https://attack.mitre.org/tactics/TA0009/"
+      },
+      "technique": [
+        {
+          "id": "T1005",
+          "name": "Data from Local System",
+          "reference": "https://attack.mitre.org/techniques/T1005/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Data retained under an external retention policy, or a finding forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mem005",
+    "https://github.com/remmapai/remmap/blob/main/docs/MEMORY-AUDIT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap NHI002 findings. An agent or MCP integration forwards an incoming user token or exchanges a token without binding the delegated credential to a specific destination, or requests unrestricted or original scopes. Exchange incoming credentials for a separate token bound to the destination audience or resource, and request only the scopes required for that operation. Also matches the corresponding RemMap Zeek notice RemMap::Agent_NHI002_UnrestrictedTokenDelegation."
+false_positives = ["An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Token Delegation Without Audience or Scope Restriction"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-nhi002", "https://github.com/remmapai/remmap/blob/main/docs/AGENT-IDENTITY.md"]
+risk_score = 73
+rule_id = "faa8a2be-b7ec-568e-932c-48a6521b8cc3"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0091.000"]
+type = "eql"
+query = "any where ((?rule_id == \"NHI002\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"NHI002\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"NHI002\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"NHI002\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"NHI002\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"NHI002\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_NHI002_UnrestrictedTokenDelegation\" or ?zeek.notice.note == \"RemMap::Agent_NHI002_UnrestrictedTokenDelegation\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1550"
+name = "Use Alternate Authentication Material"
+reference = "https://attack.mitre.org/techniques/T1550/"
+[[rule.threat.technique.subtechnique]]
+id = "T1550.001"
+name = "Application Access Token"
+reference = "https://attack.mitre.org/techniques/T1550/001/"
+[rule.threat.tactic]
+id = "TA0008"
+name = "Lateral Movement"
+reference = "https://attack.mitre.org/tactics/TA0008/"

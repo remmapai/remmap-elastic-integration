@@ -1,0 +1,61 @@
+{
+  "rule_id": "eb0c89d7-d678-5bc9-8289-deb04f154536",
+  "name": "RemMap Agent Security: Shared Memory Has No Isolation Boundary",
+  "description": "Detects RemMap MEM006 findings. Shared memory is declared without user or tenant scoping, or user or tenant isolation is explicitly disabled. Partition memory by user or tenant and enforce that boundary on every read and write. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MEM006_MemorySharedWithoutIsolation.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MEM006\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MEM006\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MEM006\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MEM006\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MEM006\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MEM006\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MEM006_MemorySharedWithoutIsolation\" or ?zeek.notice.note == \"RemMap::Agent_MEM006_MemorySharedWithoutIsolation\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0085.002",
+    "MITRE ATLAS AML.T0085.000"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0009",
+        "name": "Collection",
+        "reference": "https://attack.mitre.org/tactics/TA0009/"
+      },
+      "technique": [
+        {
+          "id": "T1005",
+          "name": "Data from Local System",
+          "reference": "https://attack.mitre.org/techniques/T1005/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mem006",
+    "https://github.com/remmapai/remmap/blob/main/docs/MEMORY-AUDIT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

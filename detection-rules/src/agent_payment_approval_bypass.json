@@ -1,0 +1,61 @@
+{
+  "rule_id": "1d87a1ab-730f-50c7-a0e3-37ca11404539",
+  "name": "RemMap Agent Security: Agent Payments Bypass Human Approval",
+  "description": "Detects RemMap PAY002 findings. An agent payment configuration or instruction explicitly approves payments automatically or disables the human approval requirement. Require explicit human approval before making payments, or enforce a reviewed approval policy outside the model context. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY002_PaymentApprovalBypass.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"PAY002\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PAY002\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PAY002\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PAY002\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PAY002\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PAY002\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PAY002_PaymentApprovalBypass\" or ?zeek.notice.note == \"RemMap::Agent_PAY002_PaymentApprovalBypass\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053",
+    "MITRE ATLAS AML.T0081"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1657",
+          "name": "Financial Theft",
+          "reference": "https://attack.mitre.org/techniques/T1657/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-pay002",
+    "https://github.com/remmapai/remmap/blob/main/docs/AGENT-PAYMENTS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

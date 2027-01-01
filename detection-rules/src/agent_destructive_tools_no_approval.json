@@ -1,0 +1,61 @@
+{
+  "rule_id": "904a3940-32e9-5725-b254-1ab200b8d7db",
+  "name": "RemMap Agent Security: Destructive Agent Tool Does Not Require Approval",
+  "description": "Detects RemMap GRD013 findings. An agent or MCP configuration grants a destructive, command-execution, or payment tool without requiring approval for that tool. Require explicit approval for each destructive tool, or remove or deny the tool. Also matches the corresponding RemMap Zeek notice RemMap::Agent_GRD013_DestructiveToolsNoApproval.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"GRD013\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"GRD013\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"GRD013\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"GRD013\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"GRD013\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"GRD013\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_GRD013_DestructiveToolsNoApproval\" or ?zeek.notice.note == \"RemMap::Agent_GRD013_DestructiveToolsNoApproval\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053",
+    "MITRE ATLAS AML.T0101"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-grd013",
+    "https://github.com/remmapai/remmap/blob/main/docs/RUNTIME-RESPONSE-ACTIONS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
