@@ -1,5 +1,5 @@
 {
-  "rule_id": "45f65739-6a13-5b22-bdf5-72a9d73d66a3",
+  "rule_id": "b482dc61-344c-530c-9d90-a0e287089f64",
   "name": "RemMap Agent Security: Agent Payment Flow Has No Spending Limit",
   "description": "Detects RemMap PAY001 findings. An agent, skill, MCP configuration, or payment client enables paid tool calls or x402 payments without an effective spending limit or per-call maximum. Set a finite per-call maximum and a cumulative spending budget before enabling paid tool calls. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY001_PaymentNoSpendingLimit.",
   "risk_score": 47,

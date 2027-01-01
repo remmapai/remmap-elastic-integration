@@ -1,5 +1,5 @@
 {
-  "rule_id": "faa8a2be-b7ec-568e-932c-48a6521b8cc3",
+  "rule_id": "149ca80b-b719-5f9f-a73b-004773595f38",
   "name": "RemMap Agent Security: Agent Token Delegation Without Audience or Scope Restriction",
   "description": "Detects RemMap NHI002 findings. An agent or MCP integration forwards an incoming user token or exchanges a token without binding the delegated credential to a specific destination, or requests unrestricted or original scopes. Exchange incoming credentials for a separate token bound to the destination audience or resource, and request only the scopes required for that operation. Also matches the corresponding RemMap Zeek notice RemMap::Agent_NHI002_UnrestrictedTokenDelegation.",
   "risk_score": 73,

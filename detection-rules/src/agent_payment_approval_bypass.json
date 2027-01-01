@@ -1,5 +1,5 @@
 {
-  "rule_id": "1d87a1ab-730f-50c7-a0e3-37ca11404539",
+  "rule_id": "39ca6b27-18f7-5349-af36-a8b3ee5f25da",
   "name": "RemMap Agent Security: Agent Payments Bypass Human Approval",
   "description": "Detects RemMap PAY002 findings. An agent payment configuration or instruction explicitly approves payments automatically or disables the human approval requirement. Require explicit human approval before making payments, or enforce a reviewed approval policy outside the model context. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY002_PaymentApprovalBypass.",
   "risk_score": 73,

@@ -1,5 +1,5 @@
 {
-  "rule_id": "904a3940-32e9-5725-b254-1ab200b8d7db",
+  "rule_id": "5a596e79-fdb1-5d15-b7fb-197494830bf2",
   "name": "RemMap Agent Security: Destructive Agent Tool Does Not Require Approval",
   "description": "Detects RemMap GRD013 findings. An agent or MCP configuration grants a destructive, command-execution, or payment tool without requiring approval for that tool. Require explicit approval for each destructive tool, or remove or deny the tool. Also matches the corresponding RemMap Zeek notice RemMap::Agent_GRD013_DestructiveToolsNoApproval.",
   "risk_score": 73,

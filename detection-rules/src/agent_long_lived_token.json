@@ -1,5 +1,5 @@
 {
-  "rule_id": "be2d6a38-ca3c-5582-bf33-69239d1f0b01",
+  "rule_id": "fcff0525-6c43-5f7a-80b1-8b06bab6f0b6",
   "name": "RemMap Agent Security: Non-Expiring or Long-Lived Agent Token",
   "description": "Detects RemMap NHI003 findings. An agent or MCP integration explicitly disables credential expiration or issues credentials with a lifetime longer than 90 days. Issue short-lived credentials with a finite expiration, preferably minutes or hours, and renew them through the identity provider. Also matches the corresponding RemMap Zeek notice RemMap::Agent_NHI003_LongLivedToken.",
   "risk_score": 47,

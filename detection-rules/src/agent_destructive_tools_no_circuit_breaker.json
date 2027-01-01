@@ -1,5 +1,5 @@
 {
-  "rule_id": "8c16543d-14f2-559e-8a8f-c0a754ef79b3",
+  "rule_id": "6adc2852-9512-56ad-a183-bc03bef7e4cd",
   "name": "RemMap Agent Security: Agent With Destructive Tools Has No Circuit Breaker",
   "description": "Detects RemMap GRD012 findings. An agent or MCP configuration grants destructive, command-execution, or payment tools without a circuit breaker or finite execution limit. Configure a session circuit breaker for failed or denied calls and a tool-call rate limit. Also matches the corresponding RemMap Zeek notice RemMap::Agent_GRD012_DestructiveToolsNoCircuitBreaker.",
   "risk_score": 47,

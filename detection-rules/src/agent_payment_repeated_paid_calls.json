@@ -1,5 +1,5 @@
 {
-  "rule_id": "5f4effbe-d646-5ecc-acdc-5c794405d8ff",
+  "rule_id": "dbc59179-7227-5d42-801f-907e7c6c8f37",
   "name": "RemMap Agent Security: Repeated Identical Paid Tool Calls",
   "description": "Detects RemMap PAY006 findings. An agent trace records two or more identical paid tool calls by the same agent in one session, which can cause unnecessary spending. Reuse previous results where appropriate, cache paid responses, or use idempotency controls to avoid duplicate charges. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY006_PaymentRepeatedPaidCalls.",
   "risk_score": 21,

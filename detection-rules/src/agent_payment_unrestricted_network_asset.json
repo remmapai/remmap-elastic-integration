@@ -1,5 +1,5 @@
 {
-  "rule_id": "b46b20a6-97ee-539c-a446-f4d9bffb87e6",
+  "rule_id": "428a3163-e5bb-5b27-b164-17d861d55f7a",
   "name": "RemMap Agent Security: Agent Payments Lack Network or Asset Restrictions",
   "description": "Detects RemMap PAY005 findings. An agent payment flow does not declare an effective restriction for both the permitted payment networks and the permitted payment assets. Declare explicit allowed networks and allowed assets, and reject payments outside those lists. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PAY005_PaymentUnrestrictedNetworkAsset.",
   "risk_score": 47,

@@ -1,0 +1,60 @@
+{
+  "rule_id": "373a4654-e501-5b62-9c77-53694b71ac80",
+  "name": "RemMap Agent Security: Binary Download During AI Package Installation",
+  "description": "Detects RemMap PBH005 findings. An installation hook downloads a binary or archive, or makes downloaded content executable. Use platform-specific package artifacts with verified integrity, or download optional binaries only through an explicit user action. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PBH005_PackageInstallBinaryDownload.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"PBH005\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PBH005\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PBH005\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PBH005\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PBH005\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PBH005\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PBH005_PackageInstallBinaryDownload\" or ?zeek.notice.note == \"RemMap::Agent_PBH005_PackageInstallBinaryDownload\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0011.001"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0011",
+        "name": "Command and Control",
+        "reference": "https://attack.mitre.org/tactics/TA0011/"
+      },
+      "technique": [
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer",
+          "reference": "https://attack.mitre.org/techniques/T1105/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-pbh005",
+    "https://github.com/remmapai/remmap/blob/main/docs/PACKAGE-BEHAVIOR.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

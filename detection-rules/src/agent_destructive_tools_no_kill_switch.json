@@ -1,5 +1,5 @@
 {
-  "rule_id": "65855cb0-724c-5033-b76e-dce1dcc3b8eb",
+  "rule_id": "a62ee077-e84b-585a-a674-b653f35c7e12",
   "name": "RemMap Agent Security: Agent With Destructive Tools Has No Kill Switch",
   "description": "Detects RemMap GRD011 findings. An agent or MCP configuration grants destructive, command-execution, or payment tools without declaring an enabled kill switch. Configure an operator-controlled kill switch that halts every tool call, such as response_actions.kill_switch. Also matches the corresponding RemMap Zeek notice RemMap::Agent_GRD011_DestructiveToolsNoKillSwitch.",
   "risk_score": 47,

@@ -1,5 +1,5 @@
 {
-  "rule_id": "65534eab-0947-5d06-a713-48269a45d1b8",
+  "rule_id": "014f175c-c36a-59e8-9c1d-a90566f35853",
   "name": "RemMap Agent Security: Claimed Agent Identity Has No Verifiable Signature",
   "description": "Detects RemMap NHI004 findings. An A2A agent card or MCP server claims a signed or verified identity without a usable signature, or an agent application disables verification of an identity signature. Provide a cryptographic signature and verify it against a trusted key before trusting the declared agent or server identity. Also matches the corresponding RemMap Zeek notice RemMap::Agent_NHI004_IdentityWithoutSignature.",
   "risk_score": 73,
