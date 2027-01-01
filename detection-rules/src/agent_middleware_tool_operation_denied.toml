@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects denied tool operations in RemMap middleware and stdio MCP proxy audit logs. The agent attempted an operation that the configured guard policy blocked. (MW001) Review the tool, agent, and policy decision before changing permissions. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MW001_MiddlewareToolOperationDenied."
+false_positives = ["An intentionally blocked test operation, or a guard policy that is narrower than the agent's intended task."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Middleware Denied Tool Operation"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://github.com/remmapai/remmap/blob/main/docs/STDIO-MCP-PROXY.md", "https://github.com/remmapai/remmap/blob/main/docs/MIDDLEWARE.md"]
+risk_score = 47
+rule_id = "20601b9c-8329-5999-9814-f80009a7ca03"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053"]
+type = "eql"
+query = "any where ((?schema == \"remmap.middleware.audit.v1\" and ?verdict == \"deny\") or (?metadata.product.vendor_name == \"RemMap\" and ?unmapped.middleware.verdict == \"deny\") or ?note == \"RemMap::Agent_MW001_MiddlewareToolOperationDenied\" or ?zeek.notice.note == \"RemMap::Agent_MW001_MiddlewareToolOperationDenied\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"

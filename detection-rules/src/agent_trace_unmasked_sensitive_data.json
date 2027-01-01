@@ -1,0 +1,67 @@
+{
+  "rule_id": "999ba1d8-8f5f-51d8-8905-29de9e5950b5",
+  "name": "RemMap Agent Security: Unmasked Sensitive Data in Recorded Tool or Configuration",
+  "description": "Detects RemMap TRC030 findings. A recorded tool input, tool output, or tool configuration contains unmasked sensitive data where the recording requires masking. Mask sensitive values before recording or forwarding tool data, for example with GuardPolicy(sensitive_data_action='mask'), and remove exposed values from existing records. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC030_TraceUnmaskedSensitiveData.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC030\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC030\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC030\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC030\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC030\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC030\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC030_TraceUnmaskedSensitiveData\" or ?zeek.notice.note == \"RemMap::Agent_TRC030_TraceUnmaskedSensitiveData\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0055",
+    "MITRE ATLAS AML.T0086"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": [
+            {
+              "id": "T1552.001",
+              "name": "Credentials In Files",
+              "reference": "https://attack.mitre.org/techniques/T1552/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Synthetic test data in a recording that requires masking, or a record forwarded from before a masking correction."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc030",
+    "https://github.com/remmapai/remmap/blob/main/docs/TOOL-DATA-MASKING.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

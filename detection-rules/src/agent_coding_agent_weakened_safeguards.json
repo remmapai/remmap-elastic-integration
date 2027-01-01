@@ -1,0 +1,61 @@
+{
+  "rule_id": "7f93e619-b0e3-527d-859b-765b0d5a676c",
+  "name": "RemMap Agent Security: Coding Agent Settings Weaken Runtime Safeguards",
+  "description": "Detects RemMap AGP005 findings. A coding-agent settings file disables hooks, broadly expands filesystem access, disables TLS verification, or sends model traffic over an unencrypted connection. Restore protective hooks and sandbox boundaries, limit additional directories, and require verified encrypted connections. Also matches the corresponding RemMap Zeek notice RemMap::Agent_AGP005_CodingAgentWeakenedSafeguards.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"AGP005\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"AGP005\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"AGP005\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"AGP005\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"AGP005\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"AGP005\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_AGP005_CodingAgentWeakenedSafeguards\" or ?zeek.notice.note == \"RemMap::Agent_AGP005_CodingAgentWeakenedSafeguards\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0081",
+    "MITRE ATLAS AML.T0154"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1685",
+          "name": "Disable or Modify Tools",
+          "reference": "https://attack.mitre.org/techniques/T1685/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-agp005",
+    "https://github.com/remmapai/remmap/blob/main/docs/CODING-AGENT-POSTURE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

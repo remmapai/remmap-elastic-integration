@@ -1,0 +1,61 @@
+{
+  "rule_id": "1b87b922-b78c-59b9-83ae-6a15a74818cb",
+  "name": "RemMap Agent Security: Unrestricted Coding Agent Allowlist",
+  "description": "Detects RemMap AGP002 findings. A coding-agent allowlist automatically permits all shell commands, an unrestricted interpreter, or all tools across a broad scope. Limit automatic approval to specific commands and named tools that need no confirmation. Also matches the corresponding RemMap Zeek notice RemMap::Agent_AGP002_CodingAgentUnrestrictedAllowlist.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"AGP002\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"AGP002\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"AGP002\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"AGP002\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"AGP002\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"AGP002\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_AGP002_CodingAgentUnrestrictedAllowlist\" or ?zeek.notice.note == \"RemMap::Agent_AGP002_CodingAgentUnrestrictedAllowlist\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0081",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-agp002",
+    "https://github.com/remmapai/remmap/blob/main/docs/CODING-AGENT-POSTURE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

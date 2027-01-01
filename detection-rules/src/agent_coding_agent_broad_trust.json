@@ -1,0 +1,67 @@
+{
+  "rule_id": "6f707c63-afae-5357-adc5-f598d3bbab2b",
+  "name": "RemMap Agent Security: Coding Agent Grants Broad Workspace or Tool Trust",
+  "description": "Detects RemMap AGP004 findings. A coding-agent settings file automatically trusts project MCP servers, application tools, or workspace folders. Approve only individually reviewed servers and tools, and keep workspace trust checks enabled. Also matches the corresponding RemMap Zeek notice RemMap::Agent_AGP004_CodingAgentBroadTrust.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"AGP004\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"AGP004\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"AGP004\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"AGP004\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"AGP004\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"AGP004\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_AGP004_CodingAgentBroadTrust\" or ?zeek.notice.note == \"RemMap::Agent_AGP004_CodingAgentBroadTrust\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0010.005",
+    "MITRE ATLAS AML.T0081"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1195",
+          "name": "Supply Chain Compromise",
+          "reference": "https://attack.mitre.org/techniques/T1195/",
+          "subtechnique": [
+            {
+              "id": "T1195.002",
+              "name": "Compromise Software Supply Chain",
+              "reference": "https://attack.mitre.org/techniques/T1195/002/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-agp004",
+    "https://github.com/remmapai/remmap/blob/main/docs/CODING-AGENT-POSTURE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

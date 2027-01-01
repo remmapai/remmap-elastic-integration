@@ -1,0 +1,61 @@
+{
+  "rule_id": "15b5059e-6f26-5fb7-907e-009b38e06d36",
+  "name": "RemMap Agent Security: Coding Agent Hook Executes Remote Code",
+  "description": "Detects RemMap AGP003 findings. A coding-agent settings file configures a hook or helper command that downloads and executes remote code. Use a reviewed local script, or download a pinned artifact and verify its checksum or signature before executing it. Also matches the corresponding RemMap Zeek notice RemMap::Agent_AGP003_CodingAgentRemoteHook.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"AGP003\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"AGP003\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"AGP003\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"AGP003\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"AGP003\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"AGP003\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_AGP003_CodingAgentRemoteHook\" or ?zeek.notice.note == \"RemMap::Agent_AGP003_CodingAgentRemoteHook\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0081",
+    "MITRE ATLAS AML.T0142"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0003",
+        "name": "Persistence",
+        "reference": "https://attack.mitre.org/tactics/TA0003/"
+      },
+      "technique": [
+        {
+          "id": "T1546",
+          "name": "Event Triggered Execution",
+          "reference": "https://attack.mitre.org/techniques/T1546/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An isolated development environment with equivalent compensating controls, or findings forwarded from before a configuration change."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-agp003",
+    "https://github.com/remmapai/remmap/blob/main/docs/CODING-AGENT-POSTURE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

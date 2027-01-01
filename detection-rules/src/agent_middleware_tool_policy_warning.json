@@ -1,0 +1,60 @@
+{
+  "rule_id": "dfee8e08-837f-51e3-82c0-cb159a9f3fbe",
+  "name": "RemMap Agent Security: Agent Middleware Audit Warning for Tool Operation",
+  "description": "Detects policy warnings in RemMap middleware and stdio MCP proxy audit logs. In audit mode, the operation may have been allowed to continue. (MW002) Review the tool, agent, and policy decision before changing permissions. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MW002_MiddlewareToolPolicyWarning.",
+  "risk_score": 47,
+  "severity": "medium",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?schema == \"remmap.middleware.audit.v1\" and ?verdict == \"warn\") or (?metadata.product.vendor_name == \"RemMap\" and ?unmapped.middleware.verdict == \"warn\") or ?note == \"RemMap::Agent_MW002_MiddlewareToolPolicyWarning\" or ?zeek.notice.note == \"RemMap::Agent_MW002_MiddlewareToolPolicyWarning\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An authorized evaluation of a guard policy in audit mode."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap/blob/main/docs/STDIO-MCP-PROXY.md",
+    "https://github.com/remmapai/remmap/blob/main/docs/MIDDLEWARE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
