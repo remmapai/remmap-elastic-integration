@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap TRC028 findings. An agent session declared as read-only records a tool call that modifies data or sends data through a mutating operation. Enforce read-only permissions at the tool gateway and require a separately authorized session for write operations. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC028_TraceWriteInReadOnlySession."
+false_positives = ["A session policy that is narrower than the intended task, or a forwarded record from an earlier session."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Write Action in Read-Only Session"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-trc028", "https://github.com/remmapai/remmap/blob/main/docs/TRACE-SESSION-INTENT.md"]
+risk_score = 73
+rule_id = "2b946dd3-a1db-51d9-afd9-94ec305777a6"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053", "MITRE ATLAS AML.T0101"]
+type = "eql"
+query = "any where ((?rule_id == \"TRC028\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC028\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC028\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC028\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC028\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC028\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC028_TraceWriteInReadOnlySession\" or ?zeek.notice.note == \"RemMap::Agent_TRC028_TraceWriteInReadOnlySession\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1565"
+name = "Data Manipulation"
+reference = "https://attack.mitre.org/techniques/T1565/"
+[rule.threat.tactic]
+id = "TA0040"
+name = "Impact"
+reference = "https://attack.mitre.org/tactics/TA0040/"

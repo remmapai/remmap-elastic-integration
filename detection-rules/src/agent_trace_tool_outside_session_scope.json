@@ -1,0 +1,60 @@
+{
+  "rule_id": "f4b43922-d486-544e-a605-46eebfbb86a8",
+  "name": "RemMap Agent Security: Agent Tool Call Outside Declared Session Scope",
+  "description": "Detects RemMap TRC027 findings. A recorded agent tool call uses a tool that is not included in the explicit allowed_tools list declared for that session. Review the session and enforce the declared tool allowlist in the agent runtime. Start a new session with a new declared scope when the task changes. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC027_TraceToolOutsideSessionScope.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC027\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC027\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC027\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC027\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC027\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC027\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC027_TraceToolOutsideSessionScope\" or ?zeek.notice.note == \"RemMap::Agent_TRC027_TraceToolOutsideSessionScope\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "A session policy that is narrower than the intended task, or a forwarded record from an earlier session."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc027",
+    "https://github.com/remmapai/remmap/blob/main/docs/TRACE-SESSION-INTENT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

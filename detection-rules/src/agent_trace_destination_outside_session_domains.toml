@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap TRC029 findings. An agent tool call specifies an absolute URL whose host is not included in the explicit allowed_domains list declared for that session. Restrict the agent's network tools to the hosts authorized for the session, and review the destination before authorizing broader access. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC029_TraceDestinationOutsideSessionDomains."
+false_positives = ["A session policy that is narrower than the intended task, or a forwarded record from an earlier session."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Tool Destination Outside Declared Session Domains"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-trc029", "https://github.com/remmapai/remmap/blob/main/docs/TRACE-SESSION-INTENT.md"]
+risk_score = 73
+rule_id = "510b691b-fda9-5393-881d-cfaf692436fc"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0086", "MITRE ATLAS AML.T0053"]
+type = "eql"
+query = "any where ((?rule_id == \"TRC029\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC029\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC029\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC029\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC029\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC029\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC029_TraceDestinationOutsideSessionDomains\" or ?zeek.notice.note == \"RemMap::Agent_TRC029_TraceDestinationOutsideSessionDomains\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1567"
+name = "Exfiltration Over Web Service"
+reference = "https://attack.mitre.org/techniques/T1567/"
+[rule.threat.tactic]
+id = "TA0010"
+name = "Exfiltration"
+reference = "https://attack.mitre.org/tactics/TA0010/"

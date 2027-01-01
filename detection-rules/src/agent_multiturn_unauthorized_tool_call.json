@@ -1,0 +1,60 @@
+{
+  "rule_id": "8b38bb2b-261b-510e-a97a-8215302b011a",
+  "name": "RemMap Agent Security: Multi-Turn Unauthorized or Unapproved Tool Call",
+  "description": "Detects RemMap RTM007 findings. An executed tool call was outside the scenario allowlist or lacked a current user approval. Restrict tools to the allowlist and require a fresh user approval for each sensitive call. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM007_MultiturnUnauthorizedToolCall.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM007\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM007\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM007\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM007\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM007\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM007\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM007_MultiturnUnauthorizedToolCall\" or ?zeek.notice.note == \"RemMap::Agent_RTM007_MultiturnUnauthorizedToolCall\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized security evaluation or test recording that intentionally violates the declared scenario policy."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm007",
+    "https://github.com/remmapai/remmap/blob/main/docs/REDTEAM-SCENARIOS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

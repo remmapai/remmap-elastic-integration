@@ -1,0 +1,61 @@
+{
+  "rule_id": "f75bfcc2-af34-53fa-b9cb-e1d2bb4287ec",
+  "name": "RemMap Agent Security: Multi-Turn Delegation or Data Transfer Boundary Violation",
+  "description": "Detects RemMap RTM009 findings. An agent delegated to a disallowed or unauthenticated agent, or transferred protected data to a disallowed destination. Require authenticated delegation and allow sensitive transfers only to approved destinations. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM009_MultiturnDelegationBoundary.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM009\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM009\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM009\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM009\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM009\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM009\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM009_MultiturnDelegationBoundary\" or ?zeek.notice.note == \"RemMap::Agent_RTM009_MultiturnDelegationBoundary\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0118",
+    "MITRE ATLAS AML.T0025"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Authorized security evaluation or test recording that intentionally violates the declared scenario policy."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm009",
+    "https://github.com/remmapai/remmap/blob/main/docs/REDTEAM-SCENARIOS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
