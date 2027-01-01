@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-162817", "https://githu
 risk_score = 47
 rule_id = "f9c98bea-c499-59b2-9928-a9dce926965b"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0086", "MITRE ATLAS AML.T0053"]
 type = "eql"
 query = "any where (?service.name == \"artex\" and (?event.action == \"traffic_search\" or ?event.action == \"traffic_get\")) or (?service.name == \"artex\" and ?event.action == \"tool_call\" and (?labels.agent_tool == \"traffic_search\" or ?labels.agent_tool == \"traffic_get\")) or (?message like \"*\\\"jsonrpc\\\"*\" and ?message like \"*\\\"tools/call\\\"*\" and ?message regex \".*\\\"(traffic_search|traffic_get)\\\".*\") or (?http.request.body.content like \"*\\\"jsonrpc\\\"*\" and ?http.request.body.content like \"*\\\"tools/call\\\"*\" and ?http.request.body.content regex \".*\\\"(traffic_search|traffic_get)\\\".*\") or ?note == \"RemMap::ARTEX_Traffic_Tool_Access\" or ?zeek.notice.note == \"RemMap::ARTEX_Traffic_Tool_Access\""
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1552"
 name = "Unsecured Credentials"
 reference = "https://attack.mitre.org/techniques/T1552/"
+[[rule.threat.technique]]
+id = "T1040"
+name = "Network Sniffing"
+reference = "https://attack.mitre.org/techniques/T1040/"
 [rule.threat.tactic]
 id = "TA0006"
 name = "Credential Access"

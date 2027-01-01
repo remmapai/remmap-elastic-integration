@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0053",
+    "MITRE ATLAS AML.T0081"
   ],
   "threat": [
     {
@@ -36,6 +38,22 @@
           "id": "T1059",
           "name": "Command and Scripting Interpreter",
           "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0003",
+        "name": "Persistence",
+        "reference": "https://attack.mitre.org/tactics/TA0003/"
+      },
+      "technique": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1098/",
           "subtechnique": []
         }
       ]

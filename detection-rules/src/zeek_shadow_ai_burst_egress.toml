@@ -18,7 +18,7 @@ references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://re
 risk_score = 73
 rule_id = "4b198ed9-26e5-5c57-b212-95b468bc374a"
 severity = "high"
-tags = ["RemMap", "Zeek", "Network", "AI Security"]
+tags = ["RemMap", "Zeek", "Network", "AI Security", "MITRE ATLAS AML.T0025"]
 type = "eql"
 query = "any where note == \"RemMap::Shadow_AI_Burst_Egress\" or zeek.notice.note == \"RemMap::Shadow_AI_Burst_Egress\""
 

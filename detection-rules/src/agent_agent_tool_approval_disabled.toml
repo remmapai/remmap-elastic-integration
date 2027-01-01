@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp041"]
 risk_score = 73
 rule_id = "ce444588-d8aa-50f9-a2ef-2746ba512c74"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0081", "MITRE ATLAS AML.T0053"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP041\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP041\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP041\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP041\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP041\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP041\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \"(claude|.*/claude) .*--permission-mode(=| )bypassPermissions( .*)?\") or ((?service.name == \"claude-agent-sdk\" or ?service.name == \"openai-agents-sdk\") and ?event.action == \"agent_configuration\" and ?labels.tool_approval == \"disabled_for_all_tools\") or ?note == \"RemMap::Agent_MCP041_AgentToolApprovalDisabled\" or ?zeek.notice.note == \"RemMap::Agent_MCP041_AgentToolApprovalDisabled\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0005"
 name = "Defense Evasion"
 reference = "https://attack.mitre.org/tactics/TA0005/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1685"
+name = "Disable or Modify Tools"
+reference = "https://attack.mitre.org/techniques/T1685/"
+[rule.threat.tactic]
+id = "TA0112"
+name = "Defense Impairment"
+reference = "https://attack.mitre.org/tactics/TA0112/"

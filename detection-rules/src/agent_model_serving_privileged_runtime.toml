@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mdl041"]
 risk_score = 73
 rule_id = "2d582008-210e-5468-9b68-aa4155fd5322"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0132", "MITRE ATLAS AML.T0050"]
 type = "eql"
 query = "any where ((?rule_id == \"MDL041\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MDL041\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MDL041\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MDL041\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MDL041\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".*VLLM_ALLOW_RUNTIME_LORA_UPDATING=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_SERVER_DEV_MODE=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or (?process.command_line regex \".*VLLM_ALLOW_INSECURE_SERIALIZATION=(true|True|TRUE|1|yes|Yes|YES)( .*)?\") or ?note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\" or ?zeek.notice.note == \"RemMap::Agent_MDL041_ModelServingPrivilegedRuntime\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0004"
 name = "Privilege Escalation"
 reference = "https://attack.mitre.org/tactics/TA0004/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

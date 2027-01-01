@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0011.000",
+    "MITRE ATLAS AML.T0148"
   ],
   "threat": [
     {
@@ -37,6 +39,18 @@
           "name": "Command and Scripting Interpreter",
           "reference": "https://attack.mitre.org/techniques/T1059/",
           "subtechnique": []
+        },
+        {
+          "id": "T1204",
+          "name": "User Execution",
+          "reference": "https://attack.mitre.org/techniques/T1204/",
+          "subtechnique": [
+            {
+              "id": "T1204.002",
+              "name": "Malicious File",
+              "reference": "https://attack.mitre.org/techniques/T1204/002/"
+            }
+          ]
         }
       ]
     }

@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp040"]
 risk_score = 73
 rule_id = "a08e9b21-1c5e-51e6-8d7b-3189c11b0b6b"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0011.000", "MITRE ATLAS AML.T0148"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP040\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP040\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP040\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP040\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP040\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP040\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".*JsonPlusSerializer.*pickle_fallback=True.*\") or (?process.command_line regex \".*JsonPlusSerializer.*allowed_json_modules=True.*\") or (?service.name == \"langgraph\" and ?event.action == \"checkpoint_configuration\" and (?labels.checkpoint_policy == \"pickle_fallback\" or ?labels.checkpoint_policy == \"unrestricted_json_modules\")) or ?note == \"RemMap::Agent_MCP040_LanggraphCheckpointDeserialization\" or ?zeek.notice.note == \"RemMap::Agent_MCP040_LanggraphCheckpointDeserialization\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1059"
 name = "Command and Scripting Interpreter"
 reference = "https://attack.mitre.org/techniques/T1059/"
+[[rule.threat.technique]]
+id = "T1203"
+name = "Exploitation for Client Execution"
+reference = "https://attack.mitre.org/techniques/T1203/"
 [rule.threat.tactic]
 id = "TA0002"
 name = "Execution"

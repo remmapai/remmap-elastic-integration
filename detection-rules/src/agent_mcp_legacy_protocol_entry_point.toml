@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp043"]
 risk_score = 21
 rule_id = "02c57c1d-c4b7-5e81-bc1b-8748af7a205b"
 severity = "low"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0132"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP043\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP043\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP043\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP043\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP043\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP043\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint\" or ?zeek.notice.note == \"RemMap::Agent_MCP043_McpLegacyProtocolEntryPoint\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1595/"
 id = "TA0043"
 name = "Reconnaissance"
 reference = "https://attack.mitre.org/tactics/TA0043/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

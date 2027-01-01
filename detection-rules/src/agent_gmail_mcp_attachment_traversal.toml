@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-161558"]
 risk_score = 73
 rule_id = "18f40162-00b5-53f9-bd29-f16e69f667a9"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053", "MITRE ATLAS AML.T0037"]
 type = "eql"
 query = "any where (?service.name == \"gmail-mcp-server\" and ?event.action == \"download_attachment\" and ?file.name regex \".*[/\\\\\\\\].*\") or ?note == \"RemMap::GmailMcpAttachmentTraversal\" or ?zeek.notice.note == \"RemMap::GmailMcpAttachmentTraversal\""
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0002"
 name = "Execution"
 reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1083"
+name = "File and Directory Discovery"
+reference = "https://attack.mitre.org/techniques/T1083/"
+[rule.threat.tactic]
+id = "TA0007"
+name = "Discovery"
+reference = "https://attack.mitre.org/tactics/TA0007/"

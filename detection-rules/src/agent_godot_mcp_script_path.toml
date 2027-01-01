@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-161559"]
 risk_score = 73
 rule_id = "026b9e2a-d3f4-5fb1-b8b5-957f1cb4f399"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0050", "MITRE ATLAS AML.T0053"]
 type = "eql"
 query = "any where (?service.name == \"godot-mcp\" and ?event.action == \"tool_call\" and ?labels.godot_node_type regex \".*[/.:].*\") or (?message regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?message regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?message regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?message regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or (?http.request.body.content regex \".*\\\"jsonrpc\\\"[ \\\\t]*:[ \\\\t]*\\\"2[.]0\\\".*\" and ?http.request.body.content regex \".*\\\"method\\\"[ \\\\t]*:[ \\\\t]*\\\"tools/call\\\".*\" and ?http.request.body.content regex \".*\\\"name\\\"[ \\\\t]*:[ \\\\t]*\\\"(add_node|create_scene)\\\".*\" and ?http.request.body.content regex \".*\\\"(nodeType|rootNodeType)\\\"[ \\\\t]*:[ \\\\t]*\\\"[^\\\"]*[/.:][^\\\"]*\\\".*\") or ?note == \"RemMap::GodotMcpScriptPath\" or ?zeek.notice.note == \"RemMap::GodotMcpScriptPath\""
 

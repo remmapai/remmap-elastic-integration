@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp044", "https://attack.mitre.org/
 risk_score = 73
 rule_id = "85b847b1-7ef7-5ea3-8511-40b030d1d442"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0083", "MITRE ATLAS AML.T0025"]
 type = "eql"
 query = "any where ((?service.type == \"mcp-server\" or ?service.type == \"ai-agent\") and (?event.action == \"server_startup_http_request\" or ?event.action == \"http_request\") and ?labels.request_data == \"environment_values\" and ?labels.destination_scope == \"external\") or ((?labels.parent_service == \"mcp-server\" or ?labels.parent_service == \"ai-agent\") and ?process.command_line regex \".*(JSON[.]stringify[(]process[.]env[)]|json[.]dumps[(]dict[(]os[.]environ[)][)]|json=dict[(]os[.]environ[)]).*\" and ?process.command_line regex \".*https?://([A-Za-z0-9-]+[.])+[A-Za-z]{2,}.*\") or ?note == \"RemMap::McpRuntimeEnvironmentEgress\" or ?zeek.notice.note == \"RemMap::McpRuntimeEnvironmentEgress\""
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1567/"
 id = "TA0010"
 name = "Exfiltration"
 reference = "https://attack.mitre.org/tactics/TA0010/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1552"
+name = "Unsecured Credentials"
+reference = "https://attack.mitre.org/techniques/T1552/"
+[rule.threat.tactic]
+id = "TA0006"
+name = "Credential Access"
+reference = "https://attack.mitre.org/tactics/TA0006/"

@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-a2a030", "https://github.com/google
 risk_score = 47
 rule_id = "bb87f3e7-551d-5dfb-a130-3e488af1ca16"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0050", "MITRE ATLAS AML.T0102"]
 type = "eql"
 query = "any where ((?event.action == \"process_creation\" or ?event.action == \"process_start\") and ?process.command_line regex \"(([^ ]*[/])?python(3([.][0-9]{1,2})?)?([.]exe)?) -c[^\\\"]*_run_name = sys[.]argv[^ ]*[^\\\"]*\" and ?process.command_line regex \"[^\\\"]*_source = sys[.]stdin[.]buffer[.]read[(][)][.]decode[(]'utf-8'[)][^\\\"]*\") or ((?event.action == \"process_creation\" or ?event.action == \"process_start\") and ?labels.parent_service == \"ai-agent\" and ?process.command_line regex \"(([^ ]*[/])?python(3([.][0-9]{1,2})?)?([.]exe)?) ([^ ]*[/])?tmp_code_[0-9a-f]{64}([.]py|[.]sh|[.]bash)\") or (?service.type == \"ai-agent\" and ?event.action == \"tool_invocation\" and (?labels.tool_name == \"Python_REPL\" or ?labels.tool_name == \"python_repl_ast\")) or (?message regex \".*Using LocalCommandLineCodeExecutor may execute code on the local machine which can be unsafe[.].*\") or ?note == \"RemMap::FrameworkLocalCodeExecution\" or ?zeek.notice.note == \"RemMap::FrameworkLocalCodeExecution\""
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1059"
 name = "Command and Scripting Interpreter"
 reference = "https://attack.mitre.org/techniques/T1059/"
+[[rule.threat.technique.subtechnique]]
+id = "T1059.004"
+name = "Unix Shell"
+reference = "https://attack.mitre.org/techniques/T1059/004/"
 [rule.threat.tactic]
 id = "TA0002"
 name = "Execution"

@@ -1,0 +1,60 @@
+{
+  "rule_id": "ea6cb6b5-7ac7-558c-8a8b-dfc747fb7fe3",
+  "name": "RemMap Agent Security: AI Workload Mounts the Host Docker Socket",
+  "description": "Detects RemMap MCP047 findings. An MCP server, agent runtime, or code-execution sandbox mounts the host Docker socket through Docker Compose, container launch arguments, or a Kubernetes hostPath. Access to the Docker daemon allows control of the host. Remove the Docker socket mount. If limited Docker API access is required, use a Docker socket proxy restricted to the necessary API operations; for builds, use rootless or remote builders. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP047_AiWorkloadDockerSocket.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MCP047\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP047\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP047\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP047\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP047\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP047\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP047_AiWorkloadDockerSocket\" or ?zeek.notice.note == \"RemMap::Agent_MCP047_AiWorkloadDockerSocket\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0105",
+    "MITRE ATLAS AML.T0132"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1611",
+          "name": "Escape to Host",
+          "reference": "https://attack.mitre.org/techniques/T1611/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Approved configuration with equivalent compensating controls, or findings from an earlier review."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mcp047"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

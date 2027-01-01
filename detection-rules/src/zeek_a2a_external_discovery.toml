@@ -18,7 +18,7 @@ references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://re
 risk_score = 47
 rule_id = "9234d542-4ee2-5e09-85ba-6308bb41c80b"
 severity = "medium"
-tags = ["RemMap", "Zeek", "Network", "AI Security"]
+tags = ["RemMap", "Zeek", "Network", "AI Security", "MITRE ATLAS AML.T0084", "MITRE ATLAS AML.T0118.001"]
 type = "query"
 query = "note: \"RemMap::A2A_External_Discovery\" or zeek.notice.note: \"RemMap::A2A_External_Discovery\""
 
@@ -47,3 +47,14 @@ reference = "https://attack.mitre.org/techniques/T1071/001/"
 id = "TA0011"
 name = "Command and Control"
 reference = "https://attack.mitre.org/tactics/TA0011/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1199"
+name = "Trusted Relationship"
+reference = "https://attack.mitre.org/techniques/T1199/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

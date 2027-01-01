@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-a2a028"]
 risk_score = 73
 rule_id = "cd5320c3-54fa-50c6-93e2-1def6e35b493"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0073", "MITRE ATLAS AML.T0012"]
 type = "query"
 query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"A2A028\")) or note: \"RemMap::A2A_Unverified_Agent_Identity\" or zeek.notice.note: \"RemMap::A2A_Unverified_Agent_Identity\""
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1556"
 name = "Modify Authentication Process"
 reference = "https://attack.mitre.org/techniques/T1556/"
+[[rule.threat.technique]]
+id = "T1078"
+name = "Valid Accounts"
+reference = "https://attack.mitre.org/techniques/T1078/"
 [rule.threat.tactic]
 id = "TA0004"
 name = "Privilege Escalation"

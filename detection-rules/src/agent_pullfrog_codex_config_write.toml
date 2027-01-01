@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-162880", "https://githu
 risk_score = 73
 rule_id = "0756497e-644a-5659-a765-2d9d65de7dbe"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0081", "MITRE ATLAS AML.T0103"]
 type = "eql"
 query = "any where (?service.name == \"pullfrog\" and (?event.action == \"creation\" or ?event.action == \"modification\" or ?event.action == \"file_write\") and ?file.path regex \"(.*/[.]codex/config[.]toml|[.]codex/config[.]toml)\") or (?service.name == \"pullfrog\" and ?process.command_line like \"*.codex/config.toml*\" and ?process.command_line like \"*mcp_servers*\") or ?note == \"RemMap::Pullfrog_Codex_Config_Write\" or ?zeek.notice.note == \"RemMap::Pullfrog_Codex_Config_Write\""
 
@@ -32,3 +32,18 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0004"
 name = "Privilege Escalation"
 reference = "https://attack.mitre.org/tactics/TA0004/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1565"
+name = "Data Manipulation"
+reference = "https://attack.mitre.org/techniques/T1565/"
+[[rule.threat.technique.subtechnique]]
+id = "T1565.001"
+name = "Stored Data Manipulation"
+reference = "https://attack.mitre.org/techniques/T1565/001/"
+[rule.threat.tactic]
+id = "TA0040"
+name = "Impact"
+reference = "https://attack.mitre.org/tactics/TA0040/"

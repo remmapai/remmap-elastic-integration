@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0081",
+    "MITRE ATLAS AML.T0010.005"
   ],
   "threat": [
     {
@@ -37,6 +39,18 @@
           "name": "Exploit Public-Facing Application",
           "reference": "https://attack.mitre.org/techniques/T1190/",
           "subtechnique": []
+        },
+        {
+          "id": "T1195",
+          "name": "Supply Chain Compromise",
+          "reference": "https://attack.mitre.org/techniques/T1195/",
+          "subtechnique": [
+            {
+              "id": "T1195.001",
+              "name": "Compromise Software Dependencies and Development Tools",
+              "reference": "https://attack.mitre.org/techniques/T1195/001/"
+            }
+          ]
         }
       ]
     }

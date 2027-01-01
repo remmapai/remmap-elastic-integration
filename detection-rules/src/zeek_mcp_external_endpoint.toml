@@ -18,7 +18,7 @@ references = ["https://github.com/remmapai/remmap-zeek-ai-security", "https://re
 risk_score = 73
 rule_id = "0dc0a621-cd4a-5377-9c8c-04929f899d70"
 severity = "high"
-tags = ["RemMap", "Zeek", "Network", "AI Security"]
+tags = ["RemMap", "Zeek", "Network", "AI Security", "MITRE ATLAS AML.T0118.001", "MITRE ATLAS AML.T0025"]
 type = "query"
 query = "note: \"RemMap::MCP_External_Endpoint\" or zeek.notice.note: \"RemMap::MCP_External_Endpoint\""
 

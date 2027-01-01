@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp033"]
 risk_score = 73
 rule_id = "6a4892c6-8e10-5d57-b5ed-5dab26f0b9f3"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0086", "MITRE ATLAS AML.T0051.001"]
 type = "query"
 query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"MCP033\")) or note: \"RemMap::MCP_Lethal_Trifecta\" or zeek.notice.note: \"RemMap::MCP_Lethal_Trifecta\""
 

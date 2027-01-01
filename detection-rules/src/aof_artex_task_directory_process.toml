@@ -18,7 +18,7 @@ references = ["https://threatlandscape.io/blog/artex-v0-7-3-replayable-proof-dec
 risk_score = 21
 rule_id = "eb2e36f9-1d91-5aa6-b08e-8b1eadc9714c"
 severity = "low"
-tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM", "MITRE ATLAS AML.T0050", "MITRE ATLAS AML.T0124"]
 type = "eql"
 query = "any where (?process.command_line regex~ \"(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)\" or ?process.working_directory regex~ \"(|.*[^a-z0-9_-])tasks/[0-9]+/i[0-9]+(|[^a-z0-9_-].*)\")"
 

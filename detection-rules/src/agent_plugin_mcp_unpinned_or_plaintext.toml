@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap PLG002 findings. An MCP server declared by an agent plugin bundle launches a package without an exact version, or connects to a remote endpoint over plaintext HTTP. Pin plugin MCP server packages to exact versions and use HTTPS for remote MCP endpoints. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PLG002_PluginMcpUnpinnedOrPlaintext."
+false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Plugin MCP Server Is Unpinned or Uses Plaintext"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-plg002"]
+risk_score = 73
+rule_id = "8a529065-dc9c-56e9-a5a3-9fecb9f97646"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0010.005", "MITRE ATLAS AML.T0081"]
+type = "eql"
+query = "any where ((?rule_id == \"PLG002\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PLG002\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PLG002\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PLG002\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PLG002\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PLG002\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PLG002_PluginMcpUnpinnedOrPlaintext\" or ?zeek.notice.note == \"RemMap::Agent_PLG002_PluginMcpUnpinnedOrPlaintext\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1195"
+name = "Supply Chain Compromise"
+reference = "https://attack.mitre.org/techniques/T1195/"
+[[rule.threat.technique.subtechnique]]
+id = "T1195.001"
+name = "Compromise Software Dependencies and Development Tools"
+reference = "https://attack.mitre.org/techniques/T1195/001/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

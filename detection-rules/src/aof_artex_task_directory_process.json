@@ -20,7 +20,9 @@
     "RemMap",
     "Cloud",
     "Kubernetes",
-    "IAM"
+    "IAM",
+    "MITRE ATLAS AML.T0050",
+    "MITRE ATLAS AML.T0124"
   ],
   "threat": [
     {

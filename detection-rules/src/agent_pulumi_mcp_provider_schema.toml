@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-82515", "https://www.cv
 risk_score = 73
 rule_id = "f9822f99-453a-5fa0-bce0-90d1cc43334e"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0010.005", "MITRE ATLAS AML.T0011.002"]
 type = "eql"
 query = "any where (?service.name == \"pulumi-mcp-server\" and (?event.action == \"process_start\" or ?event.action == \"tool_call\") and ?process.command_line like \"*package get-schema*\") or (?labels.parent_service == \"pulumi-mcp-server\" and ?process.command_line regex \"pulumi package get-schema .*\") or ?note == \"RemMap::PulumiMcpProviderSchema\" or ?zeek.notice.note == \"RemMap::PulumiMcpProviderSchema\""
 
@@ -32,3 +32,18 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0002"
 name = "Execution"
 reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1195"
+name = "Supply Chain Compromise"
+reference = "https://attack.mitre.org/techniques/T1195/"
+[[rule.threat.technique.subtechnique]]
+id = "T1195.001"
+name = "Compromise Software Dependencies and Development Tools"
+reference = "https://attack.mitre.org/techniques/T1195/001/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

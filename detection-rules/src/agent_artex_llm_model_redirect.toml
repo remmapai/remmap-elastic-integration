@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-162840"]
 risk_score = 73
 rule_id = "0959e3d5-987b-5ef4-bab2-b9a8232d8c85"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0040"]
 type = "eql"
 query = "any where (?service.name == \"artex\" and ?event.action == \"llm_redirect\" and ?labels.redirect_scope == \"cross_origin\") or ?note == \"RemMap::ArtexLlmModelRedirect\" or ?zeek.notice.note == \"RemMap::ArtexLlmModelRedirect\""
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1552"
 name = "Unsecured Credentials"
 reference = "https://attack.mitre.org/techniques/T1552/"
+[[rule.threat.technique]]
+id = "T1557"
+name = "Adversary-in-the-Middle"
+reference = "https://attack.mitre.org/techniques/T1557/"
 [rule.threat.tactic]
 id = "TA0006"
 name = "Credential Access"

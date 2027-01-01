@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp035"]
 risk_score = 73
 rule_id = "a571d2b7-7fbf-5600-bffd-5b3470731eef"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0105", "MITRE ATLAS AML.T0132"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP035\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP035\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP035\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP035\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP035\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP035\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP035_McpContainerIsolation\" or ?zeek.notice.note == \"RemMap::Agent_MCP035_McpContainerIsolation\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -28,6 +28,10 @@ framework = "MITRE ATT&CK"
 id = "T1059"
 name = "Command and Scripting Interpreter"
 reference = "https://attack.mitre.org/techniques/T1059/"
+[[rule.threat.technique]]
+id = "T1611"
+name = "Escape to Host"
+reference = "https://attack.mitre.org/techniques/T1611/"
 [rule.threat.tactic]
 id = "TA0004"
 name = "Privilege Escalation"

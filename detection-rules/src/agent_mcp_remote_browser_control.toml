@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp032"]
 risk_score = 21
 rule_id = "47b076fd-7b40-5b2b-87c7-5b85b6e8f762"
 severity = "low"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053", "MITRE ATLAS AML.T0156"]
 type = "query"
 query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"MCP032\")) or note: \"RemMap::MCP_Remote_Browser_Control\" or zeek.notice.note: \"RemMap::MCP_Remote_Browser_Control\""
 

@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0011.000",
+    "MITRE ATLAS AML.T0148"
   ],
   "threat": [
     {
@@ -36,6 +38,12 @@
           "id": "T1059",
           "name": "Command and Scripting Interpreter",
           "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": []
+        },
+        {
+          "id": "T1203",
+          "name": "Exploitation for Client Execution",
+          "reference": "https://attack.mitre.org/techniques/T1203/",
           "subtechnique": []
         }
       ]

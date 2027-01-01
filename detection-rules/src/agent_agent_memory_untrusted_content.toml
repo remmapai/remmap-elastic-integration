@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp038"]
 risk_score = 47
 rule_id = "e7066eea-6979-553c-ad1f-e364f9eceea9"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0080.000", "MITRE ATLAS AML.T0051.001"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP038\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP038\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP038\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP038\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP038\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP038\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP038_AgentMemoryUntrustedContent\" or ?zeek.notice.note == \"RemMap::Agent_MCP038_AgentMemoryUntrustedContent\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 
@@ -36,3 +36,18 @@ reference = "https://attack.mitre.org/techniques/T1195/002/"
 id = "TA0003"
 name = "Persistence"
 reference = "https://attack.mitre.org/tactics/TA0003/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1565"
+name = "Data Manipulation"
+reference = "https://attack.mitre.org/techniques/T1565/"
+[[rule.threat.technique.subtechnique]]
+id = "T1565.001"
+name = "Stored Data Manipulation"
+reference = "https://attack.mitre.org/techniques/T1565/001/"
+[rule.threat.tactic]
+id = "TA0040"
+name = "Impact"
+reference = "https://attack.mitre.org/tactics/TA0040/"

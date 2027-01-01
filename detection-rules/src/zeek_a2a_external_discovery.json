@@ -21,7 +21,9 @@
     "RemMap",
     "Zeek",
     "Network",
-    "AI Security"
+    "AI Security",
+    "MITRE ATLAS AML.T0084",
+    "MITRE ATLAS AML.T0118.001"
   ],
   "threat": [
     {
@@ -59,6 +61,22 @@
               "reference": "https://attack.mitre.org/techniques/T1071/001/"
             }
           ]
+        }
+      ]
+    },
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship",
+          "reference": "https://attack.mitre.org/techniques/T1199/",
+          "subtechnique": []
         }
       ]
     }

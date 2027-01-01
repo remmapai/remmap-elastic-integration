@@ -21,7 +21,8 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0040"
   ],
   "threat": [
     {
@@ -36,6 +37,12 @@
           "id": "T1552",
           "name": "Unsecured Credentials",
           "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": []
+        },
+        {
+          "id": "T1557",
+          "name": "Adversary-in-the-Middle",
+          "reference": "https://attack.mitre.org/techniques/T1557/",
           "subtechnique": []
         }
       ]

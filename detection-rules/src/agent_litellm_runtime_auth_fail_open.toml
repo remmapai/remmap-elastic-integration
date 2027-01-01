@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-gwy007", "https://github.com/BerriA
 risk_score = 73
 rule_id = "48017aa1-fc39-5977-9553-1a7c319d9cb0"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0132", "MITRE ATLAS AML.T0040"]
 type = "eql"
 query = "any where (?message regex \".*Auth: DB unavailable [^\\\"]*fallback token [(]allow_requests_on_db_unavailable=True[)].*\") or ?note == \"RemMap::LitellmRuntimeAuthFailOpen\" or ?zeek.notice.note == \"RemMap::LitellmRuntimeAuthFailOpen\""
 

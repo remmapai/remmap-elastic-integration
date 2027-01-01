@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0073",
+    "MITRE ATLAS AML.T0012"
   ],
   "threat": [
     {
@@ -36,6 +38,12 @@
           "id": "T1556",
           "name": "Modify Authentication Process",
           "reference": "https://attack.mitre.org/techniques/T1556/",
+          "subtechnique": []
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "reference": "https://attack.mitre.org/techniques/T1078/",
           "subtechnique": []
         }
       ]

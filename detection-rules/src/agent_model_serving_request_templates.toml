@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mdl042"]
 risk_score = 73
 rule_id = "4e9a7c07-ed06-54d8-b29f-892f20c77b59"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0051.000", "MITRE ATLAS AML.T0049"]
 type = "eql"
 query = "any where ((?rule_id == \"MDL042\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MDL042\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MDL042\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MDL042\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MDL042\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MDL042\" and ?vulnerability.scanner.vendor == \"RemMap\") or (?process.command_line regex \".* --trust[-_]request[-_]chat[-_]template(=(true|True|1))?( .*)?\") or ?note == \"RemMap::Agent_MDL042_ModelServingRequestTemplates\" or ?zeek.notice.note == \"RemMap::Agent_MDL042_ModelServingRequestTemplates\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 

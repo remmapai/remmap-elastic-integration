@@ -21,7 +21,9 @@
     "RemMap",
     "Zeek",
     "Network",
-    "AI Security"
+    "AI Security",
+    "MITRE ATLAS AML.T0132",
+    "MITRE ATLAS AML.T0118.001"
   ],
   "threat": [
     {

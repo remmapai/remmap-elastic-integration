@@ -18,7 +18,7 @@ references = ["https://www.microsoft.com/en-us/security/blog/2026/11/25/what-def
 risk_score = 73
 rule_id = "861167ee-2326-5ee3-a619-8f0788b61b1c"
 severity = "high"
-tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM", "MITRE ATLAS AML.T0116", "MITRE ATLAS AML.T0006.002"]
 type = "eql"
 query = "any where user_agent.original like~ (\"*artex-enrich/1.0*\", \"*artex-agent*\", \"*artex/1.0*\", \"*artx/1.0*\", \"*antifox*\", \"*scopeweaver*\") or user_agent like~ (\"*artex-enrich/1.0*\", \"*artex-agent*\", \"*artex/1.0*\", \"*artx/1.0*\", \"*antifox*\", \"*scopeweaver*\")"
 

@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0055",
+    "MITRE ATLAS AML.T0089"
   ],
   "threat": [
     {
@@ -36,7 +38,13 @@
           "id": "T1552",
           "name": "Unsecured Credentials",
           "reference": "https://attack.mitre.org/techniques/T1552/",
-          "subtechnique": []
+          "subtechnique": [
+            {
+              "id": "T1552.005",
+              "name": "Cloud Instance Metadata API",
+              "reference": "https://attack.mitre.org/techniques/T1552/005/"
+            }
+          ]
         }
       ]
     }

@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-162806"]
 risk_score = 73
 rule_id = "3482ec52-88db-56f7-b616-dd4b9df14fb4"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0037", "MITRE ATLAS AML.T0053"]
 type = "eql"
 query = "any where (?service.name == \"artex\" and ?event.action == \"ask_operator\" and ?file.path regex \"(.*/)?(proc/([0-9]+|self)/environ|jwt[.]key)|/proc/([0-9]+|self)/environ\") or ?note == \"RemMap::ArtexAskOperatorSensitiveFile\" or ?zeek.notice.note == \"RemMap::ArtexAskOperatorSensitiveFile\""
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1552/"
 id = "TA0006"
 name = "Credential Access"
 reference = "https://attack.mitre.org/tactics/TA0006/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1005"
+name = "Data from Local System"
+reference = "https://attack.mitre.org/techniques/T1005/"
+[rule.threat.tactic]
+id = "TA0009"
+name = "Collection"
+reference = "https://attack.mitre.org/tactics/TA0009/"

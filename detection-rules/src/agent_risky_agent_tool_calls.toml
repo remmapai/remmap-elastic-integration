@@ -18,7 +18,7 @@ references = ["https://nvd.nist.gov/vuln/detail/CVE-2026-162819", "https://nvd.n
 risk_score = 73
 rule_id = "aabcba02-2051-5875-8bb4-d10dd06a7eaa"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053", "MITRE ATLAS AML.T0102"]
 type = "eql"
 query = "any where (http.request.body.content like \"*\\\"tools/call\\\"*\" and http.request.body.content like \"*jsonrpc*\" and http.request.body.content like (\"*\\\"browser_run_code_unsafe\\\"*\", \"*\\\"shell_send\\\"*\")) or (message like \"*\\\"tools/call\\\"*\" and message like \"*jsonrpc*\" and message like (\"*\\\"browser_run_code_unsafe\\\"*\", \"*\\\"shell_send\\\"*\")) or note == \"RemMap::MCP_Risky_Tool_Invocation\" or zeek.notice.note == \"RemMap::MCP_Risky_Tool_Invocation\""
 

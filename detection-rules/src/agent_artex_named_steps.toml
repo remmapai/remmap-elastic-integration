@@ -18,7 +18,7 @@ references = ["https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/bl
 risk_score = 47
 rule_id = "5583f63f-8077-533a-b86f-23f2004c760b"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0116", "MITRE ATLAS AML.T0006"]
 type = "eql"
 query = "any where (?event.action == \"http_request\" and ?url.path regex \"(/[^/]+)*/(((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+))([.][A-Za-z0-9]{1,8})?(/.*|[?].*)?\") or ((?event.action == \"file_creation\" or ?event.action == \"file_modification\") and ?file.path regex \"(/[^/]+)*/(((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+))([.][A-Za-z0-9]{1,8})?(/.*|[?].*)?\") or ((?event.action == \"account_creation\" or ?event.action == \"authentication\") and ?user.name regex \"((zz[-_])?(artex|artx|ARTEX|ARTX)[-_]i[0-9]+|zz[-_](artex|artx|ARTEX|ARTX)[-_][0-9]+)\") or ?note == \"RemMap::ArtexNamedSteps\" or ?zeek.notice.note == \"RemMap::ArtexNamedSteps\""
 

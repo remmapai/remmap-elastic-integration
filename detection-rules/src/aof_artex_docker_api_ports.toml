@@ -18,7 +18,7 @@ references = ["https://jamesbrine.com.au/intel/artex/", "https://github.com/BaaR
 risk_score = 80
 rule_id = "ba30ae8a-c57e-5be2-ac65-17baacb7906f"
 severity = "critical"
-tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM", "MITRE ATLAS AML.T0116", "MITRE ATLAS AML.T0006.002"]
 type = "eql"
 query = "any where (?user_agent.original regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\" or ?user_agent regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\") and (?destination.port == 2375 or ?destination.port == 2376 or ?url.port == 2375 or ?url.port == 2376)"
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1595/"
 id = "TA0043"
 name = "Reconnaissance"
 reference = "https://attack.mitre.org/tactics/TA0043/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1046"
+name = "Network Service Discovery"
+reference = "https://attack.mitre.org/techniques/T1046/"
+[rule.threat.tactic]
+id = "TA0007"
+name = "Discovery"
+reference = "https://attack.mitre.org/tactics/TA0007/"

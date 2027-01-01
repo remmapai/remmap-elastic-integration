@@ -1,0 +1,34 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap advisory findings and software inventory events. npm mcp-http-server releases listed by RemMap for CVE-2026-81735 listen on all interfaces by default and apply authentication only when middleware is supplied. Replace the affected release with a release confirmed to be unaffected and require authentication. Also matches the corresponding RemMap Zeek notice RemMap::Agent_CVE_2026_81735."
+false_positives = ["The inventory or finding refers to an earlier deployment, or equivalent compensating controls are in place."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Affected mcp-http-server Release"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://nvd.nist.gov/vuln/detail/CVE-2026-81735"]
+risk_score = 90
+rule_id = "8c064773-4f7f-58a6-9d36-41234b690258"
+severity = "critical"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0132", "MITRE ATLAS AML.T0049"]
+type = "eql"
+query = "any where ((?metadata.advisory_id == \"CVE-2026-81735\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?unmapped.evidence == \"CVE-2026-81735\" and ?metadata.product.vendor_name == \"RemMap\") or (?remmap.evidence == \"CVE-2026-81735\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?event.kind == \"state\" and ?package.name == \"mcp-http-server\" and ?package.version regex \"(1[.]2[.]0-beta[.]0|1[.]2[.]0|1[.]2[.]1-beta[.]0|1[.]2[.]1-beta[.]1|1[.]2[.]1-beta[.]2|1[.]2[.]1|1[.]2[.]2|1[.]2[.]3|1[.]2[.]4)\") or (?rule_id == \"MCP025\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-mcp025.*\" and ?evidence regex \"mcp-http-server@(1[.]2[.]0-beta[.]0|1[.]2[.]0|1[.]2[.]1-beta[.]0|1[.]2[.]1-beta[.]1|1[.]2[.]1-beta[.]2|1[.]2[.]1|1[.]2[.]2|1[.]2[.]3|1[.]2[.]4)\") or ?note == \"RemMap::Agent_CVE_2026_81735\" or ?zeek.notice.note == \"RemMap::Agent_CVE_2026_81735\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1190"
+name = "Exploit Public-Facing Application"
+reference = "https://attack.mitre.org/techniques/T1190/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

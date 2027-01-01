@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mcp036"]
 risk_score = 47
 rule_id = "f5170482-a5c5-5254-8d44-e6f663292fe2"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0098", "MITRE ATLAS AML.T0055"]
 type = "eql"
 query = "any where ((?rule_id == \"MCP036\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MCP036\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MCP036\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MCP036\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MCP036\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MCP036\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MCP036_McpSubprocessErrorDisclosure\" or ?zeek.notice.note == \"RemMap::Agent_MCP036_McpSubprocessErrorDisclosure\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
 

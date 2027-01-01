@@ -18,7 +18,7 @@ references = ["https://www.cve.org/CVERecord?id=CVE-2026-147689"]
 risk_score = 73
 rule_id = "e31d7ab4-1103-5a41-a623-10c6b5002739"
 severity = "high"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0081", "MITRE ATLAS AML.T0010.005"]
 type = "eql"
 query = "any where (?service.name == \"artex\" and ?event.action == \"http_request\" and ?url.path == \"/api/mcp\" and ?http.request.method == \"POST\" and ?http.request.mime_type == \"text/plain\") or ?note == \"RemMap::ArtexTextPlainMcpRegistration\" or ?zeek.notice.note == \"RemMap::ArtexTextPlainMcpRegistration\""
 
@@ -28,6 +28,14 @@ framework = "MITRE ATT&CK"
 id = "T1190"
 name = "Exploit Public-Facing Application"
 reference = "https://attack.mitre.org/techniques/T1190/"
+[[rule.threat.technique]]
+id = "T1195"
+name = "Supply Chain Compromise"
+reference = "https://attack.mitre.org/techniques/T1195/"
+[[rule.threat.technique.subtechnique]]
+id = "T1195.001"
+name = "Compromise Software Dependencies and Development Tools"
+reference = "https://attack.mitre.org/techniques/T1195/001/"
 [rule.threat.tactic]
 id = "TA0001"
 name = "Initial Access"

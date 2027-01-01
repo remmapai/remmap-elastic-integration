@@ -18,7 +18,7 @@ references = ["https://jamesbrine.com.au/intel/artex/", "https://github.com/BaaR
 risk_score = 65
 rule_id = "d9d2e4c9-8791-521a-96b6-47026e459cb2"
 severity = "high"
-tags = ["RemMap", "Cloud", "Kubernetes", "IAM"]
+tags = ["RemMap", "Cloud", "Kubernetes", "IAM", "MITRE ATLAS AML.T0116", "MITRE ATLAS AML.T0006.002"]
 type = "eql"
 query = "any where (?user_agent.original regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\" or ?user_agent regex~ \".*artex-(fc-http|chain-dial)/1[.]0(|[^0-9.].*)\")"
 

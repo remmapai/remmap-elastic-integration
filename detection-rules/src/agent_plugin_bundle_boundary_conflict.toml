@@ -1,0 +1,45 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap PLG003 findings. An agent plugin manifest or hook references a component outside the plugin bundle, or a hook in the bundle pipes remote content into a shell while a skill in the same bundle prohibits that behavior. Keep every plugin component inside the bundle directory and make hook behavior consistent with the instructions in the bundled skills. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PLG003_PluginBundleBoundaryConflict."
+false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Plugin Bundle Escapes Its Directory or Conflicts"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-plg003"]
+risk_score = 47
+rule_id = "fb5bc417-62cc-54a1-aec1-4a16d8d1aeaf"
+severity = "medium"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0011.002", "MITRE ATLAS AML.T0142"]
+type = "eql"
+query = "any where ((?rule_id == \"PLG003\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PLG003\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PLG003\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PLG003\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PLG003\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PLG003\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PLG003_PluginBundleBoundaryConflict\" or ?zeek.notice.note == \"RemMap::Agent_PLG003_PluginBundleBoundaryConflict\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1083"
+name = "File and Directory Discovery"
+reference = "https://attack.mitre.org/techniques/T1083/"
+[rule.threat.tactic]
+id = "TA0007"
+name = "Discovery"
+reference = "https://attack.mitre.org/tactics/TA0007/"

@@ -1,0 +1,49 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap PLG001 findings. A hook in an agent plugin bundle pipes remote content into a shell, downloads remote content without a pinned version or checksum, runs an unpinned package, writes or deletes broadly outside plugin state, or contacts the network when a session starts. Run only bundled, reviewed hook scripts. Pin and checksum any download, avoid pipe-to-shell installers, limit writes to the plugin's own state directory, and avoid network calls in session-start hooks. Also matches the corresponding RemMap Zeek notice RemMap::Agent_PLG001_PluginHookRiskyCommand."
+false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: Agent Plugin Hook Runs a Risky Command"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-plg001"]
+risk_score = 73
+rule_id = "fd9fa011-5115-5ae0-aa7e-df8c2a5d6346"
+severity = "high"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0142", "MITRE ATLAS AML.T0011.002"]
+type = "eql"
+query = "any where ((?rule_id == \"PLG001\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"PLG001\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"PLG001\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"PLG001\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"PLG001\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"PLG001\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_PLG001_PluginHookRiskyCommand\" or ?zeek.notice.note == \"RemMap::Agent_PLG001_PluginHookRiskyCommand\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1059"
+name = "Command and Scripting Interpreter"
+reference = "https://attack.mitre.org/techniques/T1059/"
+[[rule.threat.technique.subtechnique]]
+id = "T1059.004"
+name = "Unix Shell"
+reference = "https://attack.mitre.org/techniques/T1059/004/"
+[rule.threat.tactic]
+id = "TA0002"
+name = "Execution"
+reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1546"
+name = "Event Triggered Execution"
+reference = "https://attack.mitre.org/techniques/T1546/"
+[rule.threat.tactic]
+id = "TA0004"
+name = "Privilege Escalation"
+reference = "https://attack.mitre.org/tactics/TA0004/"

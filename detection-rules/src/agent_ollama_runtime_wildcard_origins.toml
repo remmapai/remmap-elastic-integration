@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-mdl043", "https://docs.ollama.com/f
 risk_score = 47
 rule_id = "53730a19-ae34-5edb-99da-5a23808053ba"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0132", "MITRE ATLAS AML.T0040"]
 type = "eql"
 query = "any where (?message regex \".*server config.*\" and ?message regex \".*OLLAMA_ORIGINS[^A-Za-z0-9 ]{0,8}\\\\[([A-Za-z0-9:/._*%+@~-]+ )*((https?://[*]([:][*])?)|[*])( |[^A-Za-z0-9:/._*%+@~-]).*\") or ?note == \"RemMap::OllamaRuntimeWildcardOrigins\" or ?zeek.notice.note == \"RemMap::OllamaRuntimeWildcardOrigins\""
 

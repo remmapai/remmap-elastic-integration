@@ -21,7 +21,9 @@
   "tags": [
     "RemMap",
     "AI Security",
-    "MCP"
+    "MCP",
+    "MITRE ATLAS AML.T0132",
+    "MITRE ATLAS AML.T0040"
   ],
   "threat": [
     {

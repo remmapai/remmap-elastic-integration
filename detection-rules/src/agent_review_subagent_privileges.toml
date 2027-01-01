@@ -18,7 +18,7 @@ references = ["https://remmap.com/tools#rule-a2a029"]
 risk_score = 47
 rule_id = "5757f9a3-082f-5e3b-acc3-395a7a962841"
 severity = "medium"
-tags = ["RemMap", "AI Security", "MCP"]
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0053", "MITRE ATLAS AML.T0081"]
 type = "query"
 query = "((event.module: (\"remmap\" or \"remmap.watch\") or (event.dataset: \"remmap_ai_security.sarif_findings\" and vulnerability.scanner.vendor: \"RemMap\")) and rule.id: (\"A2A029\")) or note: \"RemMap::A2A_Review_Subagent_Privileges\" or zeek.notice.note: \"RemMap::A2A_Review_Subagent_Privileges\""
 
@@ -32,3 +32,14 @@ reference = "https://attack.mitre.org/techniques/T1059/"
 id = "TA0002"
 name = "Execution"
 reference = "https://attack.mitre.org/tactics/TA0002/"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1098"
+name = "Account Manipulation"
+reference = "https://attack.mitre.org/techniques/T1098/"
+[rule.threat.tactic]
+id = "TA0003"
+name = "Persistence"
+reference = "https://attack.mitre.org/tactics/TA0003/"
