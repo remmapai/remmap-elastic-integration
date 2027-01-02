@@ -1,0 +1,60 @@
+{
+  "rule_id": "91633eaa-252f-5b0b-9104-8fe691f8d68a",
+  "name": "RemMap Agent Security: Untrusted Content Inspection Incomplete",
+  "description": "Detects RemMap RTM015 findings. Tool results or retrieved content exceed inspection limits or cannot be inspected completely. Return smaller plain-text or JSON results, or convert custom result objects into supported data. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM015_UntrustedContentIncompleteInspection.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM015\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM015\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM015\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM015\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM015\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM015\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM015_UntrustedContentIncompleteInspection\" or ?zeek.notice.note == \"RemMap::Agent_RTM015_UntrustedContentIncompleteInspection\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0029"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1499",
+          "name": "Endpoint Denial of Service",
+          "reference": "https://attack.mitre.org/techniques/T1499/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved large document, binary result, or custom result object that exceeds the supported inspection scope."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm015",
+    "https://github.com/remmapai/remmap/blob/main/docs/UNTRUSTED-CONTENT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

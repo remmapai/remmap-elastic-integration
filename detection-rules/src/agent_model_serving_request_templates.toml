@@ -6,7 +6,7 @@ integration = ["zeek"]
 
 [rule]
 author = ["RemMap"]
-description = "Detects RemMap MDL042 findings. A vLLM serving configuration trusts chat templates supplied in requests. Callers can replace the server-controlled conversation template and alter the structure of messages sent to the model. Disable trust for request-supplied chat templates and use a fixed, reviewed chat template on the model server. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL042_ModelServingRequestTemplates."
+description = "Detects RemMap MDL042 findings. A vLLM serving configuration trusts chat templates supplied in requests. Callers can replace the server-controlled conversation template and alter the structure of messages sent to the model. Disable trust for request-supplied chat templates and use a fixed, reviewed chat template on the model server. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL042_ModelServingRequestTemplates."
 false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
 from = "now-6m"
 index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]

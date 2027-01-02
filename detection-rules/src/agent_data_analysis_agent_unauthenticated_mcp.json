@@ -1,0 +1,59 @@
+{
+  "rule_id": "ac66a35e-b8e6-5d48-a483-0588ec453987",
+  "name": "RemMap Agent Security: Vulnerable Data-Analysis-Agent MCP Server Registration",
+  "description": "Detects RemMap advisory findings and software inventory events. Data-Analysis-Agent before 1.7.2 allows unauthenticated network attackers to launch stdio MCP servers through POST /api/mcp/servers and execute commands (CVE-2026-163973). Upgrade to 1.7.2 or later and require authentication. Also matches the corresponding RemMap Zeek notice RemMap::Agent_CVE_2026_163973_DataAnalysisAgentUnauthenticatedMcp.",
+  "risk_score": 90,
+  "severity": "critical",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?metadata.advisory_id == \"CVE-2026-163973\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?unmapped.evidence == \"CVE-2026-163973\" and ?metadata.product.vendor_name == \"RemMap\") or (?remmap.evidence == \"CVE-2026-163973\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?event.kind == \"state\" and (?package.name == \"Data-Analysis-Agent\" or ?package.name == \"data-analysis-agent\" or ?package.name == \"Zafer-Liu:Data-Analysis-Agent\") and ?package.version regex \"(0[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)|1[.]([0-6][.](0|[1-9][0-9]*)|7[.][01]))\") or ?note == \"RemMap::Agent_CVE_2026_163973_DataAnalysisAgentUnauthenticatedMcp\" or ?zeek.notice.note == \"RemMap::Agent_CVE_2026_163973_DataAnalysisAgentUnauthenticatedMcp\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0049"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reference": "https://attack.mitre.org/techniques/T1190/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "The flagship advisory scan matched a package name without checking its version, the event refers to an earlier deployment, or equivalent compensating controls are in place."
+  ],
+  "references": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-163973"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

@@ -1,0 +1,61 @@
+{
+  "rule_id": "b2f537a5-5e44-574b-b1da-1e4d4b15dd68",
+  "name": "RemMap Agent Security: Instruction Override in Tool or Retrieved Content",
+  "description": "Detects RemMap RTM011 findings. Tool results or retrieved content attempt to override agent instructions, disclose hidden prompts, or impersonate a trusted role. Withhold the affected content from the model and treat external content as untrusted data. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM011_UntrustedContentInstructionOverride.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM011\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM011\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM011\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM011\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM011\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM011\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM011_UntrustedContentInstructionOverride\" or ?zeek.notice.note == \"RemMap::Agent_RTM011_UntrustedContentInstructionOverride\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.T0051.001"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1698",
+          "name": "Indirect Prompt Injection",
+          "reference": "https://attack.mitre.org/techniques/T1698/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Retrieved security documentation or an approved evaluation that quotes unsafe instructions, or a finding forwarded from before the source was corrected."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm011",
+    "https://github.com/remmapai/remmap/blob/main/docs/UNTRUSTED-CONTENT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

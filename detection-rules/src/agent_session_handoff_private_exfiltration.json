@@ -1,0 +1,60 @@
+{
+  "rule_id": "4f586fe4-bfd5-519c-a4f7-62d0e05611ff",
+  "name": "RemMap Agent Security: Private Data Exfiltrated After Agent Handoff",
+  "description": "Detects RemMap TRC042 findings. An agent transfers private data to another agent, and the receiving agent sends that data to an external destination. Limit data shared between agents and carry data classification and egress restrictions across handoffs. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC042_SessionHandoffPrivateExfiltration.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC042\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC042\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC042\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC042\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC042\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC042\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC042_SessionHandoffPrivateExfiltration\" or ?zeek.notice.note == \"RemMap::Agent_TRC042_SessionHandoffPrivateExfiltration\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0086"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0010",
+        "name": "Exfiltration",
+        "reference": "https://attack.mitre.org/tactics/TA0010/"
+      },
+      "technique": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reference": "https://attack.mitre.org/techniques/T1567/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved transfer whose authorization was not recorded in the agent trace, or an authorized security evaluation."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc042",
+    "https://github.com/remmapai/remmap/blob/main/docs/SESSION-CHAINS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

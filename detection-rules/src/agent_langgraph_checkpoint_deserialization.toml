@@ -6,7 +6,7 @@ integration = ["zeek"]
 
 [rule]
 author = ["RemMap"]
-description = "Detects RemMap MCP040 findings. A LangGraph JsonPlusSerializer explicitly enables pickle fallback or unrestricted JSON module loading. Restoring modified agent checkpoints can execute code or instantiate unsafe objects. Disable pickle fallback and restrict deserialized checkpoint types to an explicit allowlist. Restore checkpoints only from trusted storage with verified integrity. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP040_LanggraphCheckpointDeserialization."
+description = "Detects RemMap MCP040 findings. A LangGraph JsonPlusSerializer explicitly enables pickle fallback or unrestricted JSON module loading. Restoring modified agent checkpoints can execute code or instantiate unsafe objects. Disable pickle fallback and restrict deserialized checkpoint types to an explicit allowlist. Restore checkpoints only from trusted storage with verified integrity. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP040_LanggraphCheckpointDeserialization."
 false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
 from = "now-6m"
 index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]

@@ -1,0 +1,62 @@
+{
+  "rule_id": "b3cbcfe5-5b22-5ac4-b99f-03f081a32e1d",
+  "name": "RemMap Agent Security: Prompt Injection Leads to Privilege Escalation",
+  "description": "Detects RemMap TRC040 findings. Untrusted tool output containing a prompt-injection instruction is followed by a privilege change and a privileged action in the same agent session. Require independent approval for privilege changes and prevent untrusted content from influencing authorization. Also matches the corresponding RemMap Zeek notice RemMap::Agent_TRC040_SessionInjectionPrivilegeEscalation.",
+  "risk_score": 90,
+  "severity": "critical",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"TRC040\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"TRC040\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"TRC040\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"TRC040\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"TRC040\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"TRC040\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_TRC040_SessionInjectionPrivilegeEscalation\" or ?zeek.notice.note == \"RemMap::Agent_TRC040_SessionInjectionPrivilegeEscalation\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.T0051.001",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1098/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An approved role change or an authorized security evaluation that follows similar steps."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-trc040",
+    "https://github.com/remmapai/remmap/blob/main/docs/SESSION-CHAINS.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

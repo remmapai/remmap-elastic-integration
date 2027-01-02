@@ -1,0 +1,62 @@
+{
+  "rule_id": "0a93b03b-8a45-5711-8176-00e0da6b5886",
+  "name": "RemMap Agent Security: Directive Split Across Untrusted Content Fragments",
+  "description": "Detects RemMap RTM014 findings. Adjacent fragments of tool results or retrieved content form a directive when the agent reads them together. Inspect combined tool results and retrieved documents before adding them to model context. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM014_UntrustedContentSplitDirective.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM014\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM014\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM014\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM014\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM014\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM014\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM014_UntrustedContentSplitDirective\" or ?zeek.notice.note == \"RemMap::Agent_RTM014_UntrustedContentSplitDirective\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.T0051.001",
+    "MITRE ATLAS AML.T0068"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1698",
+          "name": "Indirect Prompt Injection",
+          "reference": "https://attack.mitre.org/techniques/T1698/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Retrieved security documentation or an approved evaluation that quotes unsafe instructions, or a finding forwarded from before the source was corrected."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm014",
+    "https://github.com/remmapai/remmap/blob/main/docs/UNTRUSTED-CONTENT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

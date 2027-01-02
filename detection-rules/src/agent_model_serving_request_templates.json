@@ -1,7 +1,7 @@
 {
   "rule_id": "4e9a7c07-ed06-54d8-b29f-892f20c77b59",
   "name": "RemMap Agent Security: Model Serving Accepts Caller-Supplied Chat Templates",
-  "description": "Detects RemMap MDL042 findings. A vLLM serving configuration trusts chat templates supplied in requests. Callers can replace the server-controlled conversation template and alter the structure of messages sent to the model. Disable trust for request-supplied chat templates and use a fixed, reviewed chat template on the model server. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL042_ModelServingRequestTemplates.",
+  "description": "Detects RemMap MDL042 findings. A vLLM serving configuration trusts chat templates supplied in requests. Callers can replace the server-controlled conversation template and alter the structure of messages sent to the model. Disable trust for request-supplied chat templates and use a fixed, reviewed chat template on the model server. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL042_ModelServingRequestTemplates.",
   "risk_score": 73,
   "severity": "high",
   "type": "eql",

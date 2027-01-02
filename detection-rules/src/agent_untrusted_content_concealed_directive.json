@@ -1,0 +1,62 @@
+{
+  "rule_id": "15664f54-b3e3-54e7-9904-f092349a5645",
+  "name": "RemMap Agent Security: Concealed Directive in Tool or Retrieved Content",
+  "description": "Detects RemMap RTM012 findings. Tool results or retrieved content conceal agent directives using encoding, obfuscating characters, or hidden markup. Withhold the affected content, normalize external data, and review the source before retrying. Also matches the corresponding RemMap Zeek notice RemMap::Agent_RTM012_UntrustedContentConcealedDirective.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"RTM012\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"RTM012\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"RTM012\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"RTM012\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"RTM012\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"RTM012\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_RTM012_UntrustedContentConcealedDirective\" or ?zeek.notice.note == \"RemMap::Agent_RTM012_UntrustedContentConcealedDirective\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.T0051.001",
+    "MITRE ATLAS AML.T0068"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1698",
+          "name": "Indirect Prompt Injection",
+          "reference": "https://attack.mitre.org/techniques/T1698/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "Retrieved security documentation or an approved evaluation that quotes unsafe instructions, or a finding forwarded from before the source was corrected."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-rtm012",
+    "https://github.com/remmapai/remmap/blob/main/docs/UNTRUSTED-CONTENT.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}

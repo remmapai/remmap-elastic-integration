@@ -6,7 +6,7 @@ integration = ["zeek"]
 
 [rule]
 author = ["RemMap"]
-description = "Detects RemMap MCP039 findings. A LangChain vector-store, prompt, or model loader explicitly enables dangerous deserialization. Loading serialized agent retrieval data or saved components from an untrusted source can execute arbitrary code. Rebuild retrieval indexes from trusted source documents or use a data-only serialization format. Enable this option only for artifacts whose origin and integrity have been verified. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP039_LangchainDangerousLoading."
+description = "Detects RemMap MCP039 findings. A LangChain vector-store, prompt, or model loader explicitly enables dangerous deserialization. Loading serialized agent retrieval data or saved components from an untrusted source can execute arbitrary code. Rebuild retrieval indexes from trusted source documents or use a data-only serialization format. Enable this option only for artifacts whose origin and integrity have been verified. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP039_LangchainDangerousLoading."
 false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
 from = "now-6m"
 index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]

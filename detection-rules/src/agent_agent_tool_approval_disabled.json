@@ -1,7 +1,7 @@
 {
   "rule_id": "ce444588-d8aa-50f9-a2ef-2746ba512c74",
   "name": "RemMap Agent Security: Agent Disables Approval for All Tool Calls",
-  "description": "Detects RemMap MCP041 findings. Agent application code sets a blanket permission policy that allows every tool call without user approval. Untrusted content can then influence actions that modify data or execute commands. Require approval by default and allow unattended execution only for an explicit set of read-only or otherwise trusted tools. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP041_AgentToolApprovalDisabled.",
+  "description": "Detects RemMap MCP041 findings. Agent application code sets a blanket permission policy that allows every tool call without user approval. Untrusted content can then influence actions that modify data or execute commands. Require approval by default and allow unattended execution only for an explicit set of read-only or otherwise trusted tools. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MCP041_AgentToolApprovalDisabled.",
   "risk_score": 73,
   "severity": "high",
   "type": "eql",

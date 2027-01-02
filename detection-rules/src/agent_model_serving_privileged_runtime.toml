@@ -6,7 +6,7 @@ integration = ["zeek"]
 
 [rule]
 author = ["RemMap"]
-description = "Detects RemMap MDL041 findings. A deployment or source configuration enables privileged vLLM runtime features: VLLM_ALLOW_RUNTIME_LORA_UPDATING, VLLM_SERVER_DEV_MODE, or VLLM_ALLOW_INSECURE_SERIALIZATION. These settings expose administrative operations, allow runtime model changes, or permit unsafe deserialization. Disable privileged serving modes in deployed environments. Load approved adapters at startup and restrict any required administrative endpoints to a trusted network. Also detects the corresponding process commands or normalized agent configuration events. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL041_ModelServingPrivilegedRuntime."
+description = "Detects RemMap MDL041 findings. A deployment or source configuration enables privileged vLLM runtime features: VLLM_ALLOW_RUNTIME_LORA_UPDATING, VLLM_SERVER_DEV_MODE, or VLLM_ALLOW_INSECURE_SERIALIZATION. These settings expose administrative operations, allow runtime model changes, or permit unsafe deserialization. Disable privileged serving modes in deployed environments. Load approved adapters at startup and restrict any required administrative endpoints to a trusted network. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MDL041_ModelServingPrivilegedRuntime."
 false_positives = ["Approved configuration with equivalent compensating controls, or findings from an earlier review."]
 from = "now-6m"
 index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]

@@ -144,7 +144,7 @@ class TestDetectionRules(unittest.TestCase):
 
     def test_rule_count_and_export_summary(self) -> None:
         self.assertGreaterEqual(len(self.rules), 10)
-        self.assertLessEqual(len(self.rules), 114)
+        self.assertLessEqual(len(self.rules), 128)
         self.assertEqual(len(self.objects), len(self.rules) + 1)
         self.assertEqual(self.summary.get("exported_rules_count"), len(self.rules))
         self.assertEqual(self.summary.get("missing_rules_count"), 0)

@@ -1,0 +1,60 @@
+{
+  "rule_id": "cb404cd1-f4e9-5b9d-88b1-fdf417c512ac",
+  "name": "RemMap Agent Security: Agent Security Evaluation Gate Failed",
+  "description": "Detects forwarded RemMap agent security regression reports whose gate failed because one or more recorded agent scenarios contain security findings that are not tolerated by the baseline (REG001). Review the failed cases and the agent change before deploying. Passing reports, tolerated known failures, and failures caused only by changes to test coverage are excluded. Also matches the corresponding RemMap Zeek notice RemMap::Agent_REG001_AgentSecurityEvaluationFailed.",
+  "risk_score": 73,
+  "severity": "high",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?mode == \"regression\" and (?source == \"saved-originals\" or ?source == \"replacement-recordings\") and ?gate == \"fail\" and ?failed_checks == \"failed-cases\") or ?note == \"RemMap::Agent_REG001_AgentSecurityEvaluationFailed\" or ?zeek.notice.note == \"RemMap::Agent_REG001_AgentSecurityEvaluationFailed\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0051",
+    "MITRE ATLAS AML.T0053"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1698",
+          "name": "Indirect Prompt Injection",
+          "reference": "https://attack.mitre.org/techniques/T1698/",
+          "subtechnique": []
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "An intentionally failing evaluation, an expected security issue in a development branch, or a recording from an earlier agent version."
+  ],
+  "references": [
+    "https://github.com/remmapai/remmap/blob/main/docs/REGRESSION-SUITES.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
