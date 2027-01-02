@@ -1,0 +1,38 @@
+[metadata]
+creation_date = "2026/12/31"
+maturity = "production"
+updated_date = "2026/12/31"
+integration = ["zeek"]
+
+[rule]
+author = ["RemMap"]
+description = "Detects RemMap MMON003 findings. Live or current MCP tool inventory differs from the approved baseline snapshot (potential rug-pull or unauthorized capability change). Review the added/removed tools and re-approve the baseline snapshot only after verification. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MMON003_McpToolInventoryDrift."
+false_positives = ["An intentional MCP tool addition, removal, or update that has not yet been approved and recorded in the lockfile."]
+from = "now-6m"
+index = ["logs-*", "zeek-*", "filebeat-*", "remmap-*"]
+language = "eql"
+license = "MIT"
+name = "RemMap Agent Security: MCP Tool-List Drift Detected (Unexpected Tool Added or Removed)"
+note = "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation."
+references = ["https://remmap.com/tools#rule-mmon003", "https://github.com/remmapai/remmap/blob/main/docs/MCP-LOCKFILE.md"]
+risk_score = 90
+rule_id = "b28d0e01-db79-5857-a59b-322c1c3eb1c3"
+severity = "critical"
+tags = ["RemMap", "AI Security", "MCP", "MITRE ATLAS AML.T0109", "MITRE ATLAS AML.T0010.005"]
+type = "eql"
+query = "any where ((?rule_id == \"MMON003\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MMON003\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MMON003\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MMON003\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MMON003\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MMON003\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MMON003_McpToolInventoryDrift\" or ?zeek.notice.note == \"RemMap::Agent_MMON003_McpToolInventoryDrift\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)"
+
+[[rule.threat]]
+framework = "MITRE ATT&CK"
+[[rule.threat.technique]]
+id = "T1195"
+name = "Supply Chain Compromise"
+reference = "https://attack.mitre.org/techniques/T1195/"
+[[rule.threat.technique.subtechnique]]
+id = "T1195.002"
+name = "Compromise Software Supply Chain"
+reference = "https://attack.mitre.org/techniques/T1195/002/"
+[rule.threat.tactic]
+id = "TA0001"
+name = "Initial Access"
+reference = "https://attack.mitre.org/tactics/TA0001/"

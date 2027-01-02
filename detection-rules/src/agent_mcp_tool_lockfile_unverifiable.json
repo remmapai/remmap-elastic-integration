@@ -1,0 +1,66 @@
+{
+  "rule_id": "edb7354d-e4fa-52c7-842e-03af414edd6e",
+  "name": "RemMap Agent Security: MCP Tool Lockfile Missing, Invalid, or Unverifiable",
+  "description": "Detects RemMap MMON007 findings. An MCP tool lockfile is missing or invalid, or a pinned tool definition file cannot be read or parsed. Restore the lockfile and pinned tool definitions, or review the current definitions and regenerate the lockfile with remmap mcp lock. Also matches the corresponding RemMap Zeek notice RemMap::Agent_MMON007_McpToolLockfileUnverifiable.",
+  "risk_score": 90,
+  "severity": "critical",
+  "type": "eql",
+  "language": "eql",
+  "query": "any where ((?rule_id == \"MMON007\" and ?help_uri regex \"https://remmap[.]com/tools\\\\#rule-.*\") or (?rule_id == \"MMON007\" and ?scanner_vendor == \"RemMap\") or (?analytic.uid == \"MMON007\" and ?metadata.product.vendor_name == \"RemMap\") or (?finding_info.uid == \"MMON007\" and ?metadata.product.vendor_name == \"RemMap\") or (?rule.id == \"MMON007\" and (?event.module == \"remmap\" or ?event.module == \"remmap.watch\")) or (?rule.id == \"MMON007\" and ?vulnerability.scanner.vendor == \"RemMap\") or ?note == \"RemMap::Agent_MMON007_McpToolLockfileUnverifiable\" or ?zeek.notice.note == \"RemMap::Agent_MMON007_McpToolLockfileUnverifiable\") and (?metadata.baselined == null or ?metadata.baselined != true) and (?unmapped.baselined == null or ?unmapped.baselined != true)",
+  "index": [
+    "logs-*",
+    "zeek-*",
+    "filebeat-*",
+    "remmap-*"
+  ],
+  "from": "now-6m",
+  "to": "now",
+  "interval": "5m",
+  "max_signals": 100,
+  "enabled": true,
+  "tags": [
+    "RemMap",
+    "AI Security",
+    "MCP",
+    "MITRE ATLAS AML.T0154"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0040",
+        "name": "Impact",
+        "reference": "https://attack.mitre.org/tactics/TA0040/"
+      },
+      "technique": [
+        {
+          "id": "T1565",
+          "name": "Data Manipulation",
+          "reference": "https://attack.mitre.org/techniques/T1565/",
+          "subtechnique": [
+            {
+              "id": "T1565.001",
+              "name": "Stored Data Manipulation",
+              "reference": "https://attack.mitre.org/techniques/T1565/001/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "false_positives": [
+    "A newly enabled lockfile check in a project where the initial lockfile has not yet been created, or a project that was moved without its pinned inputs."
+  ],
+  "references": [
+    "https://remmap.com/tools#rule-mmon007",
+    "https://github.com/remmapai/remmap/blob/main/docs/MCP-LOCKFILE.md"
+  ],
+  "note": "Review the agent, associated task, source input, and recorded events. Apply the remediation in the referenced documentation.",
+  "author": [
+    "RemMap"
+  ],
+  "license": "MIT",
+  "version": 1,
+  "actions": [],
+  "exceptions_list": []
+}
