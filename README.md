@@ -32,9 +32,9 @@ elastic-package install --zip dist/remmap_ai_security-0.3.1.zip
 python3 scripts/sarif_to_ndjson.py remmap.sarif skillspector.sarif -o /var/log/remmap/sarif-findings.ndjson
 ```
 
-## Using with flagship remmap 0.25.0
+## Using with flagship remmap 0.28.4
 
-Flagship [remmap](https://github.com/remmapai/remmap) v0.25.0 provides 909 built-in rules across 11 modules. It covers AI security and AI optimization, including Deterministic Workload Offloading (`remmap optimize`), and can sync live rulepacks with `remmap rules sync`. Findings are written natively as SARIF 2.1.0, OCSF 1.3.0, Elastic Common Schema (ECS), CEF, and LEEF.
+Flagship [remmap](https://github.com/remmapai/remmap) v0.28.4 provides 942 built-in rules across 11 modules. It covers AI security and AI optimization, including Deterministic Workload Offloading (`remmap optimize`), and can sync live rulepacks with `remmap rules sync`. Findings are written natively as SARIF 2.1.0, OCSF 1.3.0, Elastic Common Schema (ECS), CEF, and LEEF.
 
 ```bash
 # SARIF 2.1.0 findings for scripts/sarif_to_ndjson.py
